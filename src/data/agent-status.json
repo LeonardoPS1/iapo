@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-11-08T04:04:16Z",
+  "updatedAt": "2026-11-15T04:01:34Z",
   "ok": false,
   "stage": "agente",
   "message": "opencode run falló (rc=1): Error: model 'qwen3:8b' not found",
@@ -7,6 +7,6 @@
   "agentRc": 1,
   "exitCode": 1,
   "durationSec": 9,
-  "logFile": "20261108T040407Z-run.log",
-  "head": "26454fd"
+  "logFile": "20261115T040125Z-run.log",
+  "head": "7327bdc"
 }
