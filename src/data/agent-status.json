@@ -1,12 +1,12 @@
 {
-  "updatedAt": "2026-12-06T04:03:38Z",
+  "updatedAt": "2026-12-13T04:03:36Z",
   "ok": false,
   "stage": "agente",
   "message": "opencode run falló (rc=1): Error: model 'qwen3:8b' not found",
   "model": "ollama/qwen3:8b",
   "agentRc": 1,
   "exitCode": 1,
-  "durationSec": 11,
-  "logFile": "20261206T040327Z-run.log",
-  "head": "63b6381"
+  "durationSec": 10,
+  "logFile": "20261213T040326Z-run.log",
+  "head": "6f80e70"
 }
