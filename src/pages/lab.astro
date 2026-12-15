@@ -1,0 +1,304 @@
+---
+import Base from '../layouts/Base.astro';
+import { appointmentSlots, agents3dDraft, agents3dStages, labSafetyNotice, leadSample, workflowNodes } from '../data/lab/scenarios.js';
+---
+
+<Base title="Laboratorio sintético" description="Demos interactivas y aisladas de flujos de IA aplicada. Todos los datos son ficticios y locales.">
+  <main class="lab-page" data-lab>
+    <header class="lab-heading" data-reveal>
+      <div>
+        <span class="eyebrow mono">// MESA DE PRUEBAS · DATOS SINTÉTICOS</span>
+        <h1>Laboratorio de IA aplicada</h1>
+        <p>Pequeños flujos interactivos para entender cómo se coordinan herramientas y personas. Cada ejemplo se reinicia y vive solo en esta página.</p>
+      </div>
+      <button class="lab-button lab-reset-all mono" type="button" data-action="reset-all">Restablecer todas las demos</button>
+    </header>
+
+    <aside class="lab-safety panel" aria-label="Aviso de simulación">
+      <span class="safety-mark mono" aria-hidden="true">SIM</span>
+      <p>{labSafetyNotice} Si JavaScript está deshabilitado, las explicaciones y los estados iniciales siguen visibles.</p>
+    </aside>
+
+    <nav class="lab-index mono" aria-label="Demos del laboratorio">
+      <a href="#aicoremed">01 · Agenda</a>
+      <a href="#aicorelink">02 · Leads</a>
+      <a href="#agents3d">03 · Agentes IA 3D</a>
+      <a href="#openfang">04 · OpenFang</a>
+      <a href="#n8n">05 · n8n</a>
+    </nav>
+
+    <div class="lab-grid">
+      <article class="lab-demo panel" id="aicoremed" data-demo="schedule" data-reveal>
+        <header class="demo-head">
+          <span class="demo-number mono">01</span>
+          <div><span class="demo-kicker mono">AICOREMED · AGENDA</span><h2>Coordinar una hora de muestra</h2></div>
+        </header>
+        <p>Un flujo de agenda puede proponer horarios sin reemplazar la confirmación del equipo clínico. Esta simulación no se conecta a calendarios ni contiene pacientes.</p>
+        <label class="field-label" for="lab-slot">Horario ficticio</label>
+        <select id="lab-slot" class="lab-select" data-input="slot">
+          {appointmentSlots.map((slot) => <option value={slot.value}>{slot.label}</option>)}
+        </select>
+        <div class="lab-actions"><button class="lab-button mono" type="button" data-action="schedule/confirm">Confirmar hora de muestra</button><button class="lab-reset mono" type="button" data-action="reset-demo" data-demo="schedule">Reiniciar</button></div>
+        <p class="demo-output mono" data-output="schedule" role="status" aria-live="polite">Elige un horario ficticio y confirma para ver el resumen.</p>
+        <a class="resource-link" href="/blog/ia-salud-3-casos-de-uso">Leer: tres casos de uso de IA en salud →</a>
+      </article>
+
+      <article class="lab-demo panel" id="aicorelink" data-demo="lead" data-reveal>
+        <header class="demo-head">
+          <span class="demo-number mono">02</span>
+          <div><span class="demo-kicker mono">AICORELINK · CLASIFICACIÓN</span><h2>Ordenar una señal de interés</h2></div>
+        </header>
+        <p>Prueba una regla sencilla antes de derivar una consulta ficticia. El resultado es una prioridad orientativa, no una decisión automática ni un envío.</p>
+        <blockquote class="lead-sample">“{leadSample.message.replace('Consulta ficticia: ', '')}”</blockquote>
+        <label class="field-label" for="lead-score">Señal de interés <output data-lead-score>{leadSample.score}</output>/100</label>
+        <input id="lead-score" class="lab-range" type="range" min="0" max="100" step="1" value={leadSample.score} data-input="score" />
+        <div class="range-ends mono"><span>Señal baja</span><span>Señal alta</span></div>
+        <div class="lab-actions"><button class="lab-button mono" type="button" data-action="lead/classify">Aplicar regla local</button><button class="lab-reset mono" type="button" data-action="reset-demo" data-demo="lead">Reiniciar</button></div>
+        <p class="demo-output mono" data-output="lead" role="status" aria-live="polite">Todavía no se clasificó esta muestra.</p>
+        <a class="resource-link" href="/blog/detectar-datos-inventados-leads-whatsapp">Leer: detectar datos inventados en leads →</a>
+      </article>
+
+      <article class="lab-demo panel" id="agents3d" data-demo="agents3d" data-reveal>
+        <header class="demo-head">
+          <span class="demo-number mono">03</span>
+          <div><span class="demo-kicker mono">AGENTES IA 3D · COORDINACIÓN</span><h2>Un borrador con aprobación humana</h2></div>
+        </header>
+        <p>La persona coordinadora asigna un borrador editorial ficticio a Redacción. La entrega puede volver para corrección o quedar aprobada; nunca se publica desde esta demo.</p>
+        <div class="office-mini" aria-hidden="true"><div class="office-room"><span class="office-agent office-coord">COORD.</span><span class="office-agent office-writer">REDACCIÓN</span><span class="office-desk"></span><span class="office-note">BORRADOR</span></div></div>
+        <p class="draft-title">{agents3dDraft}</p>
+        <label class="field-label" for="agents3d-progress">Avance del borrador</label>
+        <progress id="agents3d-progress" class="agent-progress" max="4" value="0" data-agent-progress></progress>
+        <ol class="agent-stages" aria-label="Etapas del borrador">
+          {agents3dStages.map((stage, index) => <li data-agent-step={index}><span class="step-index mono">0{index + 1}</span><span>{stage}</span><b class="step-state mono" data-step-state>En cola</b></li>)}
+        </ol>
+        <div class="lab-actions office-actions">
+          <button class="lab-button mono" type="button" data-action="agents3d/assign">Asignar a Redacción</button>
+          <button class="lab-button mono" type="button" data-action="agents3d/request-approval" disabled>Enviar a aprobación</button>
+          <button class="lab-button mono" type="button" data-action="agents3d/decide" data-approved="true" disabled>Aprobar entrega</button>
+          <button class="lab-button lab-button-warn mono" type="button" data-action="agents3d/decide" data-approved="false" disabled>Solicitar corrección</button>
+          <button class="lab-reset mono" type="button" data-action="reset-demo" data-demo="agents3d">Reiniciar</button>
+        </div>
+        <p class="demo-output mono" data-output="agents3d" role="status" aria-live="polite">Borrador sintético en espera de asignación.</p>
+        <a class="resource-link" href="/casos">Explorar casos y flujos editoriales →</a>
+      </article>
+
+      <article class="lab-demo panel" id="openfang" data-demo="collaboration" data-reveal>
+        <header class="demo-head">
+          <span class="demo-number mono">04</span>
+          <div><span class="demo-kicker mono">OPENFANG · COLABORACIÓN</span><h2>Propuesta compartida, decisión explícita</h2></div>
+        </header>
+        <p>Simula una propuesta entre agentes colaboradores. Un estado “pendiente” no se convierte en acción hasta recibir una aprobación o un rechazo.</p>
+        <div class="collab-actors" aria-label="Participantes ficticios"><span>INVESTIGACIÓN</span><span aria-hidden="true">↔</span><span>REVISIÓN</span><span aria-hidden="true">↔</span><span>COORDINACIÓN</span></div>
+        <div class="proposal-sheet"><span class="demo-kicker mono">PROPUESTA FICTICIA</span><p>Preparar una síntesis con fuentes enlazadas para revisión editorial.</p></div>
+        <div class="lab-actions"><button class="lab-button mono" type="button" data-action="collab/submit">Enviar a aprobación</button><button class="lab-button mono" type="button" data-action="collab/decide" data-approved="true" disabled>Aprobar propuesta</button><button class="lab-button lab-button-warn mono" type="button" data-action="collab/decide" data-approved="false" disabled>Rechazar propuesta</button><button class="lab-reset mono" type="button" data-action="reset-demo" data-demo="collaboration">Reiniciar</button></div>
+        <p class="demo-output mono" data-output="collaboration" role="status" aria-live="polite">Borrador local. Aún no se envía a revisión.</p>
+        <a class="resource-link" href="/repos">Explorar proyectos y repositorios →</a>
+      </article>
+
+      <article class="lab-demo panel lab-demo-wide" id="n8n" data-demo="workflow" data-reveal>
+        <header class="demo-head">
+          <span class="demo-number mono">05</span>
+          <div><span class="demo-kicker mono">N8N · FLUJO VISUAL</span><h2>Avanzar por nodos, paso a paso</h2></div>
+        </header>
+        <p>Recorre un flujo pequeño con una entrada de muestra, normalización, clasificación y revisión. Cada botón ejecuta solo el siguiente nodo; no hay conexiones con n8n ni servicios externos.</p>
+        <ol class="flow-nodes" data-flow-nodes>
+          {workflowNodes.map((node, index) => (
+            <li data-node={index} data-node-state="pending"><span class="node-port" aria-hidden="true"></span><span class="node-number mono">N{index + 1}</span><strong>{node.label}</strong><small>{node.detail}</small><span class="node-status mono" data-node-status>Pendiente</span></li>
+          ))}
+        </ol>
+        <div class="lab-actions"><button class="lab-button mono" type="button" data-action="workflow/next">Ejecutar siguiente nodo</button><button class="lab-reset mono" type="button" data-action="reset-demo" data-demo="workflow">Reiniciar flujo</button></div>
+        <p class="demo-output mono" data-output="workflow" role="status" aria-live="polite">Flujo sintético listo para iniciar.</p>
+        <a class="resource-link" href="/blog/n8n-postgres-queue-mode">Leer: n8n y colas de procesamiento →</a>
+      </article>
+    </div>
+    <p class="lab-global-status mono" data-global-status role="status" aria-live="polite"></p>
+  </main>
+</Base>
+
+<script>
+  import { appointmentSlots, workflowNodes } from '../data/lab/scenarios.js';
+  import { createInitialLabState, reduceLabState } from '../scripts/lab-simulation.js';
+
+  let cleanupLab = null;
+
+  function bootLab() {
+    const root = document.querySelector<HTMLElement>('[data-lab]');
+    if (!root || root.dataset.ready) return;
+    root.dataset.ready = 'true';
+    let state = createInitialLabState();
+
+    const render = () => {
+      const slotLabel = appointmentSlots.find((slot) => slot.value === state.schedule.slot)?.label || 'Horario no disponible';
+      root.querySelector<HTMLElement>('[data-output="schedule"]')!.textContent = state.schedule.confirmed
+        ? `Confirmación simulada: ${slotLabel}. No se guardó ninguna cita.`
+        : 'Elige un horario ficticio y confirma para ver el resumen.';
+      const slot = root.querySelector<HTMLSelectElement>('[data-input="slot"]');
+      if (slot) slot.value = state.schedule.slot;
+
+      root.querySelector<HTMLOutputElement>('[data-lead-score]')!.textContent = String(state.lead.score);
+      root.querySelector<HTMLElement>('[data-output="lead"]')!.textContent = state.lead.classification === 'Sin clasificar'
+        ? 'Todavía no se clasificó esta muestra.'
+        : `Prioridad sugerida: ${state.lead.classification}. Resultado solo local.`;
+      const slider = root.querySelector<HTMLInputElement>('[data-input="score"]');
+      if (slider) slider.value = String(state.lead.score);
+
+      const officeMessage = {
+        draft: 'Borrador sintético en espera de asignación.',
+        'in-progress': 'Redacción está trabajando en el borrador.',
+        'pending-approval': 'La entrega espera aprobación humana.',
+        revise: 'La entrega vuelve a Redacción para corregir.',
+        delivered: 'Entrega aprobada para revisión. No se publica.',
+      }[state.agents3d.status];
+      root.querySelector<HTMLElement>('[data-output="agents3d"]')!.textContent = officeMessage;
+      const stageIndex = { draft: 0, 'in-progress': 1, 'pending-approval': 2, revise: 1, delivered: 4 }[state.agents3d.status];
+      root.querySelector<HTMLProgressElement>('[data-agent-progress]')!.value = stageIndex;
+      root.querySelectorAll<HTMLElement>('[data-agent-step]').forEach((step, index) => {
+        const label = step.querySelector<HTMLElement>('[data-step-state]');
+        if (label) label.textContent = index < stageIndex ? 'Completa' : index === stageIndex ? 'Actual' : 'En cola';
+        step.dataset.stepState = index < stageIndex ? 'complete' : index === stageIndex ? 'current' : 'pending';
+      });
+      root.querySelector<HTMLButtonElement>('[data-action="agents3d/assign"]')!.disabled = !['draft', 'revise'].includes(state.agents3d.status);
+      root.querySelector<HTMLButtonElement>('[data-action="agents3d/request-approval"]')!.disabled = state.agents3d.status !== 'in-progress';
+      root.querySelectorAll<HTMLButtonElement>('[data-action="agents3d/decide"]').forEach((button) => { button.disabled = state.agents3d.status !== 'pending-approval'; });
+
+      root.querySelector<HTMLElement>('[data-output="collaboration"]')!.textContent = {
+        draft: 'Borrador local. Aún no se envía a revisión.',
+        pending: 'Solicitud enviada dentro de la simulación. Espera decisión.',
+        approved: 'Propuesta aprobada en esta simulación.',
+        rejected: 'Propuesta rechazada; requiere una nueva versión.',
+      }[state.collaboration.status];
+      root.querySelector<HTMLButtonElement>('[data-action="collab/submit"]')!.disabled = state.collaboration.status !== 'draft';
+      root.querySelectorAll<HTMLButtonElement>('[data-action="collab/decide"]').forEach((button) => { button.disabled = state.collaboration.status !== 'pending'; });
+
+      root.querySelectorAll<HTMLElement>('[data-node]').forEach((node, index) => {
+        const complete = index < state.workflow.completedNodes;
+        const current = index === state.workflow.completedNodes && state.workflow.completedNodes < workflowNodes.length;
+        node.dataset.nodeState = complete ? 'complete' : current ? 'current' : 'pending';
+        node.querySelector<HTMLElement>('[data-node-status]')!.textContent = complete ? 'Completo' : current ? 'Siguiente' : 'Pendiente';
+      });
+      const allNodesComplete = state.workflow.completedNodes === workflowNodes.length;
+      root.querySelector<HTMLElement>('[data-output="workflow"]')!.textContent = allNodesComplete
+        ? 'Flujo finalizado con datos ficticios. Sin llamadas externas.'
+        : `${state.workflow.completedNodes}/${workflowNodes.length} nodos completados.`;
+      root.querySelector<HTMLButtonElement>('[data-action="workflow/next"]')!.disabled = allNodesComplete;
+    };
+
+    const onInput = (event) => {
+      const target = event.target;
+      if (!(target instanceof HTMLInputElement) || target.dataset.input !== 'score') return;
+      state = reduceLabState(state, { type: 'lead/set-score', score: Number(target.value) });
+      render();
+    };
+    const onChange = (event) => {
+      const target = event.target;
+      if (target instanceof HTMLSelectElement && target.dataset.input === 'slot') {
+        state = reduceLabState(state, { type: 'schedule/set-slot', slot: target.value });
+        render();
+      }
+    };
+    const onClick = (event) => {
+      const button = (event.target as HTMLElement).closest<HTMLButtonElement>('[data-action]');
+      if (!button || button.disabled) return;
+      const action = button.dataset.action;
+      if (action === 'reset-all') {
+        state = reduceLabState(state, { type: 'reset-all' });
+        root.querySelector<HTMLElement>('[data-global-status]')!.textContent = 'Todas las demos volvieron a su estado inicial.';
+      } else if (action === 'reset-demo') {
+        state = reduceLabState(state, { type: 'reset-demo', demo: button.dataset.demo });
+        root.querySelector<HTMLElement>('[data-global-status]')!.textContent = 'Demo restablecida.';
+      } else if (action === 'lead/classify' || action === 'schedule/confirm' || action === 'collab/submit' || action === 'workflow/next' || action?.startsWith('agents3d/')) {
+        const approved = button.dataset.approved === 'true';
+        state = reduceLabState(state, { type: action, approved });
+      } else if (action === 'collab/decide') {
+        state = reduceLabState(state, { type: action, approved: button.dataset.approved === 'true' });
+      }
+      render();
+    };
+
+    root.addEventListener('input', onInput);
+    root.addEventListener('change', onChange);
+    root.addEventListener('click', onClick);
+    render();
+    cleanupLab = () => {
+      root.removeEventListener('input', onInput);
+      root.removeEventListener('change', onChange);
+      root.removeEventListener('click', onClick);
+      delete root.dataset.ready;
+      cleanupLab = null;
+    };
+  }
+
+  function cleanupBeforeSwap() { cleanupLab?.(); }
+  bootLab();
+  document.addEventListener('astro:page-load', bootLab);
+  document.addEventListener('astro:before-swap', cleanupBeforeSwap);
+</script>
+
+<style>
+  .lab-page { padding: 34px 0 76px; }
+  .lab-heading { display:flex; align-items:end; justify-content:space-between; gap:20px; padding: 10px 0 24px; border-bottom: 2px solid var(--ink); }
+  .lab-heading h1 { margin:8px 0 10px; font-size:clamp(2rem,5vw,3rem); }
+  .lab-heading p { max-width:64ch; margin:0; color:var(--ink-dim); }
+  .lab-safety { display:flex; align-items:center; gap:12px; margin:20px 0; padding:12px 16px; border-left:4px solid var(--comic-red); background:var(--paper-raised); }
+  .lab-safety p { margin:0; color:var(--ink-dim); font-size:.92rem; }
+  .safety-mark { flex:none; padding:4px 7px; border:1px dashed var(--comic-red); color:var(--comic-red); font-size:10px; font-weight:700; }
+  .lab-index { display:flex; flex-wrap:wrap; gap:8px 18px; padding:12px 0; margin-bottom:10px; border-block:1px solid var(--rule); font-size:10px; }
+  .lab-index a { color:var(--ink-dim); }
+  .lab-index a:hover { color:var(--core); }
+  .lab-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:18px; }
+  .lab-demo { min-width:0; padding:22px; border-top:3px solid var(--core); background:var(--paper-raised); }
+  .lab-demo-wide { grid-column:1/-1; }
+  .demo-head { display:grid; grid-template-columns:auto 1fr; gap:12px; align-items:start; margin-bottom:12px; }
+  .demo-number { color:var(--comic-red); font-size:1.8rem; font-weight:700; line-height:1; }
+  .demo-kicker { color:var(--core); font-size:9px; font-weight:700; letter-spacing:.12em; }
+  .demo-head h2 { margin:4px 0 0; font-size:1.35rem; }
+  .lab-demo > p:not(.demo-output):not(.draft-title) { color:var(--ink-dim); font-size:.92rem; line-height:1.55; }
+  .field-label { display:block; margin:14px 0 6px; color:var(--ink); font-size:.88rem; font-weight:700; }
+  .lab-select { width:100%; min-height:42px; padding:8px 10px; border:1px solid var(--rule); background:var(--paper); color:var(--ink); font:500 .88rem var(--font-body); }
+  .lab-select:focus-visible, .lab-range:focus-visible { outline:2px solid var(--core); outline-offset:2px; }
+  .lab-range { width:100%; accent-color:var(--core); }
+  .range-ends { display:flex; justify-content:space-between; color:var(--ink-faint); font-size:9px; }
+  .lead-sample { margin:12px 0; padding:10px 12px; border-left:2px solid var(--comic-red); background:var(--paper); color:var(--ink-dim); font-family:var(--font-display); }
+  .lab-actions { display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin-top:12px; }
+  .lab-button, .lab-reset { min-height:38px; padding:7px 10px; border:1px solid var(--core); color:var(--paper-raised); background:var(--core); cursor:pointer; font-size:10px; font-weight:700; }
+  .lab-button:hover:not(:disabled) { color:#fff; background:var(--ink); border-color:var(--ink); }
+  .lab-button:disabled { opacity:.42; cursor:not-allowed; }
+  .lab-button-warn { border-color:var(--comic-red); background:var(--comic-red); }
+  .lab-reset { border-color:var(--rule-strong); color:var(--ink); background:transparent; }
+  .lab-reset:hover { background:var(--paper); }
+  .lab-output, .demo-output { min-height:2.8em; margin:12px 0; padding:9px 10px; border-left:2px solid var(--core); background:color-mix(in srgb,var(--core) 5%,var(--paper)); color:var(--ink-dim); font-size:10px; line-height:1.55; }
+  .resource-link { display:inline-block; margin-top:4px; font-size:.85rem; font-weight:600; }
+  .office-mini { display:grid; place-items:center; min-height:150px; margin:14px 0 8px; perspective:700px; background:radial-gradient(ellipse,color-mix(in srgb,var(--core) 9%,transparent),transparent 68%); }
+  .office-room { position:relative; width:min(300px,90%); height:128px; border:1px solid var(--rule-strong); background:linear-gradient(135deg,#fff 0 48%,#dce7e1 48%); transform:rotateX(7deg) rotateY(-7deg); box-shadow:10px 14px 0 color-mix(in srgb,var(--ink) 12%,transparent); }
+  .office-agent { position:absolute; top:20px; padding:5px 7px; background:var(--paper-raised); border:1px solid var(--rule); color:var(--ink); font:700 8px var(--font-mono); }
+  .office-coord { left:18px; border-top:3px solid var(--comic-red); }
+  .office-writer { right:18px; border-top:3px solid var(--core); }
+  .office-desk { position:absolute; left:50%; bottom:18px; width:130px; height:28px; background:#d5d6cd; border:1px solid var(--rule-strong); transform:translateX(-50%) skewY(-5deg); }
+  .office-note { position:absolute; left:50%; top:55px; color:var(--comic-red); font:700 8px var(--font-mono); transform:translateX(-50%) rotate(-4deg); }
+  .draft-title { margin:8px 0; font-family:var(--font-display); font-weight:700; }
+  .agent-progress { width:100%; height:8px; accent-color:var(--core); }
+  .agent-stages { display:grid; gap:5px; padding:0; list-style:none; }
+  .agent-stages li { display:grid; grid-template-columns:auto 1fr auto; gap:8px; align-items:center; padding:7px 8px; border:1px solid var(--rule); color:var(--ink-dim); font-size:10px; }
+  .agent-stages li[data-step-state="current"] { border-color:var(--core); color:var(--ink); background:color-mix(in srgb,var(--core) 5%,var(--paper)); }
+  .agent-stages li[data-step-state="complete"] .step-state { color:var(--core); }
+  .step-index { color:var(--comic-red); font-size:9px; }
+  .step-state { color:var(--ink-faint); font-size:8px; }
+  .collab-actors { display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:8px; margin:16px 0; color:var(--core); font:700 9px var(--font-mono); }
+  .collab-actors span:not([aria-hidden]) { padding:6px 8px; border:1px solid var(--rule); background:var(--paper); }
+  .proposal-sheet { margin:12px 0; padding:12px; border:1px dashed var(--rule-strong); background:repeating-linear-gradient(0deg,transparent 0 24px,#15171c08 24px 25px),var(--paper); }
+  .proposal-sheet p { margin:7px 0 0; font-family:var(--font-display); }
+  .flow-nodes { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:16px; padding:0; margin:20px 0 12px; list-style:none; }
+  .flow-nodes li { position:relative; display:grid; align-content:start; gap:5px; min-height:124px; padding:12px; border:1px solid var(--rule); border-top:3px solid var(--rule-strong); background:var(--paper); }
+  .flow-nodes li:not(:last-child)::after { content:'→'; position:absolute; top:42%; right:-15px; color:var(--comic-red); font:700 16px var(--font-mono); }
+  .flow-nodes li[data-node-state="current"] { border-top-color:var(--comic-red); }
+  .flow-nodes li[data-node-state="complete"] { border-top-color:var(--core); background:color-mix(in srgb,var(--core) 5%,var(--paper)); }
+  .node-number { color:var(--comic-red); font-size:9px; }
+  .flow-nodes strong { font:600 1rem var(--font-display); }
+  .flow-nodes small { color:var(--ink-faint); }
+  .node-status { align-self:end; color:var(--ink-dim); font-size:8px; }
+  .lab-global-status { min-height:1.5em; color:var(--core); font-size:10px; }
+  .lab-page [hidden] { display:none !important; }
+  @media (max-width:760px) { .lab-heading { align-items:start; flex-direction:column; } .lab-grid { grid-template-columns:1fr; } .lab-demo-wide { grid-column:auto; } .flow-nodes { grid-template-columns:1fr 1fr; } .flow-nodes li:not(:last-child)::after { content:'↓'; right:8px; } }
+  @media (max-width:420px) { .lab-demo { padding:16px; } .agent-stages li { grid-template-columns:auto 1fr; } .step-state { grid-column:2; } .flow-nodes { grid-template-columns:1fr; } .flow-nodes li:not(:last-child)::after { content:'↓'; top:auto; bottom:-18px; left:50%; right:auto; } }
+  @media (prefers-reduced-motion:reduce) { .office-room { transform:none; } .lab-page *, .lab-page *::before, .lab-page *::after { scroll-behavior:auto; transition:none !important; animation:none !important; } }
+</style>
