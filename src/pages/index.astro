@@ -3,6 +3,8 @@ import Base from '../layouts/Base.astro';
 import Wordmark from '../components/Wordmark.astro';
 import Sidebar from '../components/Sidebar.astro';
 import ExtraFlash from '../components/ExtraFlash.astro';
+import EditorialScene from '../components/EditorialScene.astro';
+import { formatEditorialMasthead } from '../scripts/editorial-scene-motion.js';
 import { getCollection } from 'astro:content';
 
 const allPosts = await getCollection('blog', ({ data }) => !data.draft);
@@ -36,6 +38,7 @@ const mastYear = now.getFullYear().toString();
 const firstPub = new Date('2026-08-14');
 const diffMs = now.getTime() - firstPub.getTime();
 const mastEditionNum = Math.floor(diffMs / (7 * 24 * 60 * 60 * 1000)) + 1;
+const sceneMasthead = formatEditorialMasthead({ edition: mastEditionNum, month: mastDay, year: mastYear });
 
 const nav = [
   { href: '/blog', label: 'Blog' },
@@ -120,6 +123,15 @@ const nav = [
         )}
       </div>
     </section>
+
+    <EditorialScene
+      edition={sceneMasthead.edition}
+      date={sceneMasthead.date}
+      featureTitle={featured?.data.title ?? 'Menos hype, más IA aplicada.'}
+      featureHref={featured ? `/blog/${featured.id}` : '/blog'}
+      rankingTitle={latestRanking?.data.title ?? 'Rankings de IA aplicada'}
+      rankingHref={latestRanking ? `/rankings/${latestRanking.id}` : '/rankings'}
+    />
 
     <section class="editorial">
       <h2 class="eyebrow">// En esta edición</h2>
@@ -695,6 +707,7 @@ const nav = [
 
 <script>
   import { animate, stagger, scroll } from 'motion';
+  import { formatEditorialMasthead } from '../scripts/editorial-scene-motion.js';
 
   // Con ClientRouter los scripts bundled corren una sola vez; todo el
   // arranque de la home vive en `astro:page-load` para re-ejecutarse
@@ -750,6 +763,17 @@ const nav = [
       if (mastNo) mastNo.textContent = `N°${editionNum}`;
       if (loaderKicker) loaderKicker.textContent = `IMPRIMIENDO EDICIÓN N°${editionNum}…`;
       if (heroKicker) heroKicker.textContent = `// Edición N°${editionNum} · IA aplicada`;
+
+      const scene = document.querySelector<HTMLElement>('[data-editorial-scene]');
+      if (scene) {
+        const editionMeta = formatEditorialMasthead({ edition: editionNum, month, year });
+        scene.dataset.edition = String(editionMeta.edition);
+        scene.dataset.date = editionMeta.date;
+        const sceneEdition = scene.querySelector('[data-scene-edition]');
+        const sceneDate = scene.querySelector('[data-scene-date]');
+        if (sceneEdition) sceneEdition.textContent = `// PAPEL EN MOVIMIENTO · EDICIÓN Nº${editionMeta.edition}`;
+        if (sceneDate) sceneDate.textContent = `Nº${editionMeta.edition} · ${editionMeta.date}`;
+      }
     }
 
     updateMasthead();
