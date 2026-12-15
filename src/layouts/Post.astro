@@ -92,7 +92,7 @@ const relatedResources = {
   pilar={pilar}
 >
   <div class="mag-grid">
-      <main class="mag-main" data-reveal>
+      <main class="mag-main">
       <article class="post">
         <div class="post-meta">
           <span class="tag" data-pilar={pilar}>{pilarLabel}</span>
@@ -162,7 +162,7 @@ const relatedResources = {
 </Base>
 
 <style>
-  .mag-grid { display: grid; grid-template-columns: 1fr 300px; gap: 48px; align-items: start; margin-bottom: 60px; }
+  .mag-grid { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 48px; align-items: start; margin-bottom: 60px; }
   .post { padding: 44px 0 0; }
   .post-meta { display: flex; gap: 12px; align-items: center; margin-bottom: 18px; }
   .post-head { position: relative; margin-bottom: 14px; }
@@ -228,6 +228,7 @@ const relatedResources = {
   @media (max-width: 640px) { .resource-link { padding: 10px 12px; } }
 
   @media (max-width: 880px) {
-    .mag-grid { grid-template-columns: 1fr; }
+    .mag-grid { grid-template-columns: minmax(0, 1fr); }
+    .post-head .stamp { position: static; display: inline-block; margin-bottom: 12px; }
   }
 </style>

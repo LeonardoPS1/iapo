@@ -159,7 +159,7 @@ const paperTransition = {
           if ('IntersectionObserver' in window && els.length && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
             const io = new IntersectionObserver((entries) => {
               for (const entry of entries) if (entry.isIntersecting) { entry.target.classList.add('is-visible'); io.unobserve(entry.target); }
-            }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
+            }, { threshold: 0 });
             let step = 0;
             els.forEach((el) => { if (!el.hasAttribute('data-stamp') && !el.hasAttribute('data-print-in') && !el.hasAttribute('data-headline-print')) (el as HTMLElement).style.transitionDelay = `${(step++ % 6) * 60}ms`; io.observe(el); });
             document.documentElement.classList.add('motion-ready');
@@ -167,7 +167,7 @@ const paperTransition = {
         } catch { els.forEach((el) => el.classList.add('is-visible')); }
       }
       function initMobileNavigation() {
-        document.querySelectorAll('[data-nav-toggle]').forEach((toggle) => {
+        document.querySelectorAll<HTMLButtonElement>('[data-nav-toggle]').forEach((toggle) => {
           const menu = document.getElementById(toggle.getAttribute('aria-controls') || '');
           if (!menu || toggle.dataset.ready) return;
           toggle.dataset.ready = 'true';
@@ -175,7 +175,14 @@ const paperTransition = {
           menu.hidden = mobile.matches;
           const setOpen = (open: boolean) => { toggle.setAttribute('aria-expanded', String(open)); menu.hidden = !open; };
           toggle.addEventListener('click', () => setOpen(toggle.getAttribute('aria-expanded') !== 'true'));
-          menu.addEventListener('keydown', (event) => { if (event.key === 'Escape') { setOpen(false); (toggle as HTMLButtonElement).focus(); } });
+          const closeOnEscape = (event: KeyboardEvent) => {
+            if (event.key !== 'Escape' || toggle.getAttribute('aria-expanded') !== 'true') return;
+            event.preventDefault();
+            setOpen(false);
+            toggle.focus();
+          };
+          toggle.addEventListener('keydown', closeOnEscape);
+          menu.addEventListener('keydown', closeOnEscape);
           menu.addEventListener('click', (event) => { if ((event.target as HTMLElement).closest('a')) setOpen(false); });
           mobile.addEventListener('change', (event) => { toggle.hidden = !event.matches; menu.hidden = event.matches && toggle.getAttribute('aria-expanded') !== 'true'; });
           toggle.hidden = !mobile.matches;

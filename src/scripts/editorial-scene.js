@@ -80,7 +80,10 @@ export function mountEditorialScene({ host, edition, masthead, date, featureTitl
   const height = Math.max(host.clientHeight, 1);
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(34, width / height, 0.1, 80);
-  camera.position.set(0, 0.1, 12.8);
+  const fitCamera = () => {
+    camera.position.set(0, 0.1, Math.max(8.4, 10.2 / camera.aspect));
+  };
+  fitCamera();
 
   const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true, powerPreference: 'low-power' });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
@@ -167,6 +170,7 @@ export function mountEditorialScene({ host, edition, masthead, date, featureTitl
     const nextWidth = Math.max(host.clientWidth, 1);
     const nextHeight = Math.max(host.clientHeight, 1);
     camera.aspect = nextWidth / nextHeight;
+    fitCamera();
     camera.updateProjectionMatrix();
     renderer.setSize(nextWidth, nextHeight, false);
     updateFold();

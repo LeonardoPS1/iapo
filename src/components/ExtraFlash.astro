@@ -61,11 +61,8 @@ const dateFmt = latest
     overflow: hidden;
   }
   .extra-flash.is-in .paper {
-    animation:
-      extra-spin-in 1s cubic-bezier(0.34, 1.35, 0.5, 1) both,
-      extra-float 6s ease-in-out 1s infinite;
+    animation: extra-spin-in 0.6s cubic-bezier(0.34, 1.35, 0.5, 1) both;
   }
-  .extra-flash.is-in:hover .paper { animation-play-state: running, paused; }
   .extra-flash.is-out .paper { animation: extra-out 0.35s ease-in both; }
 
   .extra-close {
@@ -158,6 +155,14 @@ const dateFmt = latest
   }
   .paper-link:hover .cta { background: var(--comic-red); transform: translateX(3px); }
 
+  @media (max-width: 639px) {
+    .masthead, .extra-word, .intro { display: none; }
+    .paper-link { padding: 0 0 10px; }
+    .banner { justify-content: flex-start; margin: 0 48px 8px 0; padding: 7px 10px; font-size: 10px; }
+    .headline { margin: 0 44px 6px 10px; font-size: 1.1rem; }
+    .cta { margin: 0 10px; padding: 4px 9px; font-size: 11px; }
+  }
+
   @media (min-width: 640px) {
     .extra-flash { left: auto; right: 24px; bottom: 24px; margin: 0; width: 360px; }
     .headline { font-size: 1.9rem; }
@@ -175,10 +180,6 @@ const dateFmt = latest
     0% { transform: translateY(140px) scale(0.1) rotate(-720deg); opacity: 0; }
     55% { opacity: 1; }
     100% { transform: translateY(0) scale(1) rotate(-3deg); opacity: 1; }
-  }
-  @keyframes extra-float {
-    0%, 100% { transform: translateY(0) rotate(-3deg); opacity: 1; }
-    50% { transform: translateY(-10px) rotate(2deg); opacity: 1; }
   }
   @keyframes extra-out {
     from { transform: translateY(0) scale(1) rotate(-3deg); opacity: 1; }

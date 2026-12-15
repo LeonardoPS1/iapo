@@ -52,11 +52,6 @@
 
 * { box-sizing: border-box; }
 
-/* overflow-x: clip evita el scroll horizontal que provocan los sellos de goma:
-   su estado previo a la revelacion es scale(2.35) con transform-origin left center,
-   asi que el borde derecho del box se estira ~97px fuera del viewport.
-   En el viewport se resuelve como hidden: corta la rueda y el touch, no agrega barra
-   y no rompe position:sticky (verificado en /rankings/<edicion>). */
 html { background: var(--paper); overflow-x: clip; }
 
 body {
@@ -337,7 +332,7 @@ html.motion-ready [data-print-in] {
     filter 0.55s var(--ease-out),
     transform 0.55s var(--ease-taste);
 }
-[data-print-in].is-visible {
+html.motion-ready [data-print-in].is-visible {
   opacity: 1;
   filter: blur(0);
   transform: translateY(0) scaleY(1);
@@ -352,7 +347,7 @@ html.motion-ready [data-headline-print] {
   transition: opacity 0.38s var(--ease-out), filter 0.38s var(--ease-out), transform 0.42s var(--ease-taste);
   transition-delay: 90ms;
 }
-[data-headline-print].is-visible {
+html.motion-ready [data-headline-print].is-visible {
   opacity: 1;
   filter: blur(0);
   transform: translateY(0) skewY(0);
@@ -361,13 +356,13 @@ html.motion-ready [data-headline-print] {
 /* ===== Sello de goma por sección — escala grande, rota y se posa ===== */
 html.motion-ready [data-stamp] {
   opacity: 0;
-  transform: scale(2.35) rotate(-10deg);
+  transform: translateY(-5px) rotate(-10deg);
   transition:
     opacity 0.4s ease,
     transform 0.65s var(--ease-drawer);
   transform-origin: left center;
 }
-[data-stamp].is-visible {
+html.motion-ready [data-stamp].is-visible {
   opacity: 1;
   transform: scale(1) rotate(-6deg);
 }
@@ -394,7 +389,8 @@ html.motion-ready [data-stamp] {
 /* respeto total por prefers-reduced-motion */
 @media (prefers-reduced-motion: reduce) {
   .ticker-track { animation: none; }
-  [data-print-in], [data-stamp], [data-headline-print] { opacity: 1; transform: none; filter: none; transition: none; }
+  html.motion-ready [data-print-in], html.motion-ready [data-stamp], html.motion-ready [data-headline-print],
+  html.motion-ready [data-print-in].is-visible, html.motion-ready [data-stamp].is-visible, html.motion-ready [data-headline-print].is-visible { opacity: 1; transform: none; filter: none; transition: none; }
   .flip-digit.is-flip > span { animation: none; }
   ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) {
     animation-duration: 0.01ms !important;

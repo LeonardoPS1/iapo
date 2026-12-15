@@ -19,8 +19,8 @@ test('paper page transitions have a restrained leave-and-land rhythm', () => {
   assert.match(globalCss, /@keyframes paper-in[\s\S]*?perspective\(/);
 });
 
-test('article headline and both editorial columns reveal progressively', () => {
-  assert.match(post, /class="mag-main"[^>]*data-reveal/);
+test('article headline and sidebar reveal while the main column remains readable', () => {
+  assert.doesNotMatch(post, /class="mag-main"[^>]*data-reveal/);
   assert.match(post, /class="post-head"[^>]*data-print-in[^>]*data-reveal/);
   assert.match(post, /<h1 data-reveal data-headline-print/);
   assert.match(ranking, /<h1 data-reveal data-headline-print>/);
@@ -37,7 +37,7 @@ test('Extra arrives as a halftone sheet with a decorative red stamp', () => {
 });
 
 test('prompt text stays in the document while a separate typewriter cue animates', () => {
-  assert.match(prompts, /<code>\{p\.data\.text\}<\/code>/);
+  assert.match(prompts, /<code>\{promptText\(p\)\}<\/code>/);
   assert.match(prompts, /class="prompt-typewriter-cue"[^>]*aria-hidden="true"/);
   assert.match(prompts, /\.prompt-card\.is-visible \.prompt-typewriter-cue[\s\S]*?animation:/);
   assert.doesNotMatch(prompts, /typewriter\s*\([^)]*p\.data\.text/i);
@@ -46,11 +46,11 @@ test('prompt text stays in the document while a separate typewriter cue animates
 test('repository cards gain depth on pointer hover and keyboard focus', () => {
   assert.match(repos, /\.repo-card:hover[\s\S]*?transform:\s*perspective\(/);
   assert.match(repos, /\.repo-card:focus-visible[\s\S]*?transform:\s*perspective\(/);
-  assert.match(repos, /class="repo-card panel"[^>]*data-reveal/);
+  assert.doesNotMatch(repos, /class="repo-card panel"[^>]*data-reveal/);
 });
 
 test('footer ink stamp is decorative and reveal styles fail open for reduced motion', () => {
   assert.match(footer, /class="footer-stamp mono"[^>]*data-stamp[^>]*aria-hidden="true"/);
-  assert.match(globalCss, /@media\s*\(prefers-reduced-motion:\s*reduce\)[\s\S]*?\[data-print-in\],\s*\[data-stamp\][\s\S]*?opacity:\s*1[\s\S]*?transition:\s*none/);
+  assert.match(globalCss, /@media\s*\(prefers-reduced-motion:\s*reduce\)[\s\S]*?\[data-print-in\],\s*html\.motion-ready\s+\[data-stamp\][\s\S]*?opacity:\s*1[\s\S]*?transition:\s*none/);
   assert.match(prompts, /@media\s*\(prefers-reduced-motion:\s*reduce\)[\s\S]*?\.prompt-typewriter-cue[\s\S]*?animation:\s*none/);
 });

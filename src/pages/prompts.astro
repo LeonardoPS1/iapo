@@ -9,6 +9,12 @@ const pilarLabel: Record<string, string> = { salud: 'IA en salud', automatizacio
 
 const slug = (value: string) => value.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 
+const promptText = (entry: (typeof prompts)[number]) => {
+  const body = entry.body?.trim() ?? '';
+  const fencedPrompt = body.match(/^```[^\r\n]*\r?\n([\s\S]+?)\r?\n^```[ \t]*$/m);
+  return entry.data.text?.trim() || fencedPrompt?.[1] || body;
+};
+
 const collectionPage = {
   '@context': 'https://schema.org',
   '@type': 'CollectionPage',
@@ -36,12 +42,12 @@ const collectionPage = {
 
   <div class="prompt-list">
     {prompts.map((p) => (
-      <article class="prompt-card coupon" data-reveal>
+      <article class="prompt-card coupon" id={slug(p.data.title)} data-reveal>
         <div class="prompt-head">
           <h2>{p.data.title}<span class="prompt-typewriter-cue" aria-hidden="true">▌</span></h2>
           {p.data.pilar && <span class="tag" data-pilar={p.data.pilar}>{pilarLabel[p.data.pilar]}</span>}
         </div>
-        <pre><code>{p.data.text}</code></pre>
+        <pre><code>{promptText(p)}</code></pre>
       </article>
     ))}
   </div>
@@ -73,7 +79,7 @@ const collectionPage = {
     .prompt-card.is-visible .prompt-typewriter-cue { animation: typewriter-caret 0.9s steps(1, end) 2; }
   }
   @keyframes typewriter-caret { 50% { opacity: 0; } }
-  pre { white-space: pre-wrap; margin: 0; }
+  pre { white-space: pre-wrap; overflow-wrap: anywhere; margin: 0; }
   .soon { max-width: 780px; margin: 34px 0 70px; padding: 40px 32px; text-align: center; }
   .soon p { color: var(--ink-faint); margin: 0; }
   @media (prefers-reduced-motion: reduce) {
