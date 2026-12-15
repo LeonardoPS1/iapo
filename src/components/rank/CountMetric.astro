@@ -1,21 +1,20 @@
 ---
+import { splitMetricDisplay } from '../../lib/ranking-history.js';
+
 interface Props {
   number: number;
   display: string;
 }
 
 const { number, display } = Astro.props;
-
-// Separa del display el número localizado (para animarlo aparte) y su contexto/prefix.
-const localized = new Intl.NumberFormat('es-CL', { maximumFractionDigits: 0 }).format(number);
-const idx = display.indexOf(localized);
-const prefix = idx > 0 ? display.slice(0, idx) : '';
-const suffix = idx >= 0 ? display.slice(idx + localized.length) : '';
+const metric = splitMetricDisplay(display, number);
 ---
 
-<span class="cm-count" data-count={number} data-prefix={prefix} data-suffix={suffix}>
-  <span class="cm-prefix">{prefix}</span><span class="cm-val flip-digit">0</span><span class="cm-suffix">{suffix}</span>
-</span>
+{metric.animatable ? (
+  <span class="cm-count" data-count={number}>
+    <span class="cm-prefix">{metric.prefix}</span><span class="cm-val flip-digit">{metric.value}</span><span class="cm-suffix">{metric.suffix}</span>
+  </span>
+) : <span class="cm-static">{display}</span>}
 
 <style>
   .cm-count {

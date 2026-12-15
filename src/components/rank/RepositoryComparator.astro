@@ -1,0 +1,115 @@
+---
+import { compareRepositoryMetrics } from '../../lib/ranking-history.js';
+
+interface Repo {
+  rank: number;
+  name: string;
+  url: string;
+  metricNumber: number;
+  metricDisplay: string;
+  description: string;
+  why: string;
+}
+
+interface Props { items: Repo[]; window: string; }
+
+const { items, window } = Astro.props;
+const initial = items.slice(0, 2);
+const comparison = initial.length === 2 ? compareRepositoryMetrics({ kind: 'repos', window }, initial[0], initial[1]) : null;
+---
+
+<section class="repo-compare panel" aria-labelledby="repo-compare-title" data-repo-comparator data-window={window}>
+  <header class="compare-heading">
+    <div>
+      <span class="eyebrow mono">// LECTURA LADO A LADO</span>
+      <h3 id="repo-compare-title">Compara dos repositorios</h3>
+      <p class="compare-note">Elige dos proyectos de esta edición para comparar sus estrellas semanales.</p>
+    </div>
+  </header>
+  {initial.length === 2 ? (
+    <>
+      <div class="compare-controls">
+        {[0, 1].map((index) => (
+          <label>
+            <span class="compare-select-label">Repositorio {index + 1}</span>
+            <select data-repo-select={index} aria-label={`Repositorio ${index + 1}`}>
+              {items.map((repo) => <option value={repo.url} data-name={repo.name} data-rank={repo.rank} data-metric-number={repo.metricNumber} data-metric-display={repo.metricDisplay} data-description={repo.description} data-why={repo.why} selected={repo.url === initial[index].url}>{repo.name}</option>)}
+            </select>
+          </label>
+        ))}
+      </div>
+      <p class="compare-status mono" data-compare-status aria-live="polite">{comparison ? `Diferencia observada: ${comparison.display}` : 'No hay una métrica comparable para estos repos.'}</p>
+      <div class="compare-grid">
+        {initial.map((repo, index) => (
+          <article class="compare-card" data-compare-card={index}>
+            <span class="compare-rank mono">Puesto {repo.rank}</span>
+            <a class="compare-name" data-compare-name href={repo.url}>{repo.name}</a>
+            <strong class="compare-metric mono" data-compare-metric>{repo.metricDisplay}</strong>
+            <p data-compare-description>{repo.description}</p>
+            <p class="compare-why" data-compare-why>{repo.why}</p>
+          </article>
+        ))}
+      </div>
+    </>
+  ) : <p class="compare-note">No hay dos repos en esta edición para comparar.</p>}
+</section>
+
+<script>
+  import { compareRepositoryMetrics } from '../../lib/ranking-history.js';
+
+  function boot() {
+    document.querySelectorAll<HTMLElement>('[data-repo-comparator]').forEach((root) => {
+      if (root.dataset.compareReady) return;
+      root.dataset.compareReady = 'true';
+      const selects = Array.from(root.querySelectorAll<HTMLSelectElement>('[data-repo-select]'));
+      const cards = Array.from(root.querySelectorAll<HTMLElement>('[data-compare-card]'));
+      const status = root.querySelector<HTMLElement>('[data-compare-status]');
+      if (selects.length !== 2 || cards.length !== 2 || !status) return;
+
+      const update = () => {
+        const options = selects.map((select) => select.selectedOptions[0]);
+        if (options[0].value === options[1].value) {
+          status.textContent = 'Elige dos repositorios distintos para comparar.';
+          return;
+        }
+        options.forEach((option, index) => {
+          const card = cards[index];
+          const name = card.querySelector<HTMLAnchorElement>('[data-compare-name]');
+          if (name) { name.href = option.value; name.textContent = option.dataset.name || ''; }
+          card.querySelector<HTMLElement>('.compare-rank')!.textContent = `Puesto ${option.dataset.rank || '—'}`;
+          card.querySelector<HTMLElement>('[data-compare-metric]')!.textContent = option.dataset.metricDisplay || 'Sin dato';
+          card.querySelector<HTMLElement>('[data-compare-description]')!.textContent = option.dataset.description || '';
+          card.querySelector<HTMLElement>('[data-compare-why]')!.textContent = option.dataset.why || '';
+        });
+        const metric = compareRepositoryMetrics({ kind: 'repos', window: root.dataset.window || '' },
+          { metricNumber: Number(options[0].dataset.metricNumber), metricDisplay: options[0].dataset.metricDisplay || '' },
+          { metricNumber: Number(options[1].dataset.metricNumber), metricDisplay: options[1].dataset.metricDisplay || '' });
+        status.textContent = metric ? `Diferencia observada: ${metric.display}` : 'No hay una métrica comparable para estos repos.';
+      };
+      selects.forEach((select) => select.addEventListener('change', update));
+    });
+  }
+
+  boot();
+  document.addEventListener('astro:page-load', boot);
+</script>
+
+<style>
+  .repo-compare { margin: 4px 0 26px; padding: 22px; border-left: 4px solid var(--core); background: var(--paper-raised); }
+  .compare-heading h3 { margin: 4px 0; font-family: var(--font-display); font-size: 1.5rem; }
+  .compare-note { margin: 0; color: var(--ink-dim); font-size: .92rem; }
+  .compare-controls { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 18px 0 6px; }
+  .compare-select-label { display: block; margin-bottom: 5px; color: var(--ink-faint); font: 700 10px var(--font-mono); letter-spacing: .08em; text-transform: uppercase; }
+  .compare-controls select { width: 100%; min-height: 42px; padding: 8px 30px 8px 10px; color: var(--ink); background: var(--paper); border: 1px solid var(--rule); border-radius: 4px; font: 600 .86rem var(--font-mono); }
+  .compare-controls select:focus-visible { outline: 2px solid var(--core); outline-offset: 2px; }
+  .compare-status { min-height: 1.4em; color: var(--comic-red); font-size: 11px; font-weight: 700; }
+  .compare-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .compare-card { min-width: 0; padding: 14px; border-top: 2px solid var(--core); background: color-mix(in srgb, var(--core) 4%, var(--paper)); }
+  .compare-rank { display: block; color: var(--ink-faint); font-size: 10px; text-transform: uppercase; letter-spacing: .08em; }
+  .compare-name { display: block; margin: 6px 0; overflow-wrap: anywhere; font-family: var(--font-display); font-weight: 700; color: var(--ink); }
+  .compare-metric { color: var(--core); font-size: .93rem; }
+  .compare-card p { color: var(--ink-dim); font-size: .86rem; line-height: 1.5; }
+  .compare-why { padding-top: 8px; border-top: 1px dashed var(--rule); font-style: italic; }
+  @media (max-width: 620px) { .repo-compare { padding: 16px; } .compare-grid { grid-template-columns: 1fr; } .compare-controls { grid-template-columns: 1fr; } }
+  @media (prefers-reduced-motion: reduce) { .repo-compare * { scroll-behavior: auto; transition: none; animation: none; } }
+</style>

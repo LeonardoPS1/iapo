@@ -1,6 +1,8 @@
 ---
 import Stamp from './Stamp.astro';
 import CountMetric from './CountMetric.astro';
+import RankingHistory from './RankingHistory.astro';
+import RepositoryComparator from './RepositoryComparator.astro';
 
 interface Item {
   rank: number;
@@ -20,9 +22,11 @@ interface Props {
   window: string;
   source: string;
   items: Item[];
+  rankings: { snapshotDate: Date | string; edition: number; lists: { kind: string; window: string; items: Item[] }[] }[];
+  snapshotDate: Date | string;
 }
 
-const { kind, label, window, source, items } = Astro.props;
+const { kind, label, window, source, items, rankings, snapshotDate } = Astro.props;
 
 const KIND_NUM = { repos: '01', skills: '02', mcp: '03' } as const;
 const KIND_COLOR = {
@@ -51,6 +55,8 @@ const kindColor = KIND_COLOR[kind];
     <div class="score-stamps"><Stamp kind={kind} /></div>
   </header>
 
+  {kind === 'repos' && <RepositoryComparator items={items} window={window} />}
+
   <ol class="score-list">
     {items.map((item) => (
       <li class="score-row panel" data-reveal data-rank={item.rank} style={`--bar:${pct(item.metricNumber)}%`}>
@@ -67,6 +73,7 @@ const kindColor = KIND_COLOR[kind];
           <span class="score-bar" aria-hidden="true"><span class="score-bar-fill"></span></span>
           <p class="score-desc">{item.description}</p>
           {item.why && <p class="score-why"><strong>Por qué importa:</strong> {item.why}</p>}
+          <RankingHistory rankings={rankings} snapshotDate={snapshotDate} kind={kind} item={item} />
         </div>
       </li>
     ))}

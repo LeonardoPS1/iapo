@@ -1,6 +1,7 @@
 ---
 import Base from './Base.astro';
 import SectionScore from '../components/rank/SectionScore.astro';
+import { getCollection } from 'astro:content';
 
 interface RankItem {
   rank: number;
@@ -39,6 +40,13 @@ interface Props {
 }
 
 const { title, description, pubDate, snapshotDate, edition, lists, method } = Astro.props;
+
+const rankingEntries = await getCollection('rankings', ({ data }) => !data.draft);
+const history = rankingEntries.map((entry) => ({
+  snapshotDate: entry.data.snapshotDate,
+  edition: entry.data.edition,
+  lists: entry.data.lists,
+}));
 
 const dateFmt = new Intl.DateTimeFormat('es-CL', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }).format(pubDate);
 const snapshotFmt = new Intl.DateTimeFormat('es-CL', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }).format(snapshotDate);
@@ -126,7 +134,7 @@ const articleSchema = {
     </div>
 
     {lists.map((list) => (
-      <SectionScore kind={list.kind} label={list.label} window={list.window} source={list.source} items={list.items} />
+      <SectionScore kind={list.kind} label={list.label} window={list.window} source={list.source} items={list.items} rankings={history} snapshotDate={snapshotDate} />
     ))}
 
     <hr class="tear-line rank-divider" />
