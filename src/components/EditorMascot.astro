@@ -1,0 +1,169 @@
+---
+import { editorBlocks } from '../scripts/editor-voxel.js';
+
+const blocks = editorBlocks().sort((a, b) => (a.z + a.depth) - (b.z + b.depth));
+---
+
+<section class="editor-mascot" data-editor-mascot aria-labelledby="editor-mascot-title">
+  <editor-voxel>
+    <div class="editor-caption">
+      <span class="editor-kicker">// DESDE LA REDACCIÓN</span>
+      <h2 id="editor-mascot-title">El Editor</h2>
+      <p>La mascota de IAPO, hecha de capas de papel, tinta y píxeles. Siempre lleva su lápiz rojo para la próxima edición.</p>
+      <div class="editor-open">
+        <button type="button" data-editor-open hidden>Ver en 3D</button>
+      </div>
+      <div class="editor-actions" data-editor-actions hidden>
+        <button type="button" data-editor-turn="-1" aria-label="Girar a la izquierda">← Girar</button>
+        <button type="button" data-editor-turn="1" aria-label="Girar a la derecha">Girar →</button>
+        <button type="button" data-editor-close>Volver a la ilustración</button>
+      </div>
+      <p class="editor-status" data-editor-status role="status"></p>
+    </div>
+    <div class="editor-stage" data-editor-stage>
+      <svg data-editor-poster viewBox="-3 -2 29 32" role="img" aria-label="Periódico pixelado con ojos negros, líneas verdes y un lápiz rojo">
+        {blocks.map(({ x, y, width, height, color }) =>
+          <rect x={x} y={28 - y - height} width={width} height={height} fill={color} />)}
+      </svg>
+    </div>
+  </editor-voxel>
+</section>
+
+<script>
+  class EditorVoxel extends HTMLElement {
+    connectedCallback() {
+      if (this.cleanup) return;
+      const open = this.querySelector<HTMLButtonElement>('[data-editor-open]')!;
+      const close = this.querySelector<HTMLButtonElement>('[data-editor-close]')!;
+      const actions = this.querySelector<HTMLElement>('[data-editor-actions]')!;
+      const stage = this.querySelector<HTMLElement>('[data-editor-stage]')!;
+      const status = this.querySelector<HTMLElement>('[data-editor-status]')!;
+      const root = this.closest('[data-editor-mascot]')!;
+      const motion = matchMedia('(prefers-reduced-motion: reduce)');
+      const events = new AbortController();
+      const options = { signal: events.signal };
+      let attempt = 0;
+      let viewer: ReturnType<typeof import('../scripts/editor-viewer.js').mountEditor> | undefined;
+      let unavailable = !('WebGL2RenderingContext' in window) || !('ResizeObserver' in window);
+
+      function reset(message = '', returnFocus = false) {
+        attempt++;
+        viewer?.dispose();
+        viewer = undefined;
+        root.removeAttribute('data-active');
+        actions.hidden = true;
+        open.hidden = motion.matches || unavailable;
+        open.disabled = false;
+        status.textContent = message;
+        if (returnFocus && !open.hidden) open.focus();
+      }
+
+      reset();
+      motion.addEventListener('change', () => reset(motion.matches ? 'Vista fija con movimiento reducido.' : ''), options);
+      close.addEventListener('click', () => reset('', true), options);
+      for (const button of actions.querySelectorAll<HTMLButtonElement>('[data-editor-turn]')) {
+        button.addEventListener('click', () => viewer?.turn(Number(button.dataset.editorTurn)), options);
+      }
+
+      open.addEventListener('click', async () => {
+        const request = ++attempt;
+        open.disabled = true;
+        status.textContent = 'Cargando el modelo…';
+        try {
+          const { mountEditor } = await import('../scripts/editor-viewer.js');
+          if (request !== attempt || !this.isConnected || motion.matches) return;
+          viewer = mountEditor(stage, () => {
+            unavailable = true;
+            reset('La vista 3D dejó de estar disponible. Se mantiene la ilustración.');
+          });
+          open.hidden = true;
+          actions.hidden = false;
+          root.setAttribute('data-active', '');
+          status.textContent = 'Modelo activo. Usa los controles para girarlo.';
+          actions.querySelector<HTMLButtonElement>('button')?.focus({ preventScroll: true });
+        } catch {
+          if (request !== attempt) return;
+          unavailable = true;
+          reset('No fue posible abrir la vista 3D. Se mantiene la ilustración.');
+        }
+      }, options);
+
+      this.cleanup = () => {
+        events.abort();
+        reset();
+      };
+    }
+
+    cleanup?: () => void;
+
+    disconnectedCallback() {
+      this.cleanup?.();
+      this.cleanup = undefined;
+    }
+  }
+
+  if (!customElements.get('editor-voxel')) customElements.define('editor-voxel', EditorVoxel);
+</script>
+
+<style>
+  .editor-mascot {
+    margin-block: 32px;
+    border-block: 1px solid var(--ink);
+    background: var(--paper-raised);
+  }
+
+  editor-voxel {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: center;
+    gap: 14px;
+    padding: clamp(18px, 4vw, 38px);
+  }
+
+  .editor-kicker, .editor-status {
+    font: 0.75rem/1.5 var(--font-mono);
+    color: var(--ink-faint);
+  }
+
+  h2 { margin: 6px 0; font-size: clamp(2rem, 5vw, 3rem); }
+  .editor-caption > p { margin: 8px 0 14px; }
+  .editor-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+  [hidden] { display: none !important; }
+
+  button {
+    font: 600 0.74rem/1.25 var(--font-mono);
+    min-height: 44px;
+    padding: 8px 12px;
+    border: 1px solid var(--ink);
+    background: var(--paper-raised);
+    color: var(--ink);
+    cursor: pointer;
+  }
+
+  button:hover { background: var(--ink); color: var(--paper-raised); }
+  button:focus-visible { outline: 2px solid var(--core); outline-offset: 3px; }
+  .editor-status:empty { display: none; }
+
+  .editor-stage {
+    position: relative;
+    block-size: clamp(215px, 42vw, 290px);
+    background: radial-gradient(ellipse at center, #f3e8d7 0%, transparent 70%);
+  }
+
+  .editor-stage svg,
+  .editor-stage :global(canvas) {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    image-rendering: pixelated;
+  }
+
+  .editor-stage svg { shape-rendering: crispEdges; }
+  [data-active] [data-editor-poster] { visibility: hidden; }
+
+  @media (max-width: 600px) {
+    editor-voxel { grid-template-columns: minmax(0, 1fr); }
+    .editor-stage { grid-row: 1; }
+  }
+</style>

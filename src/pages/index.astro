@@ -3,6 +3,7 @@ import Base from '../layouts/Base.astro';
 import Wordmark from '../components/Wordmark.astro';
 import Sidebar from '../components/Sidebar.astro';
 import ExtraFlash from '../components/ExtraFlash.astro';
+import EditorMascot from '../components/EditorMascot.astro';
 import EditorialScene from '../components/EditorialScene.astro';
 import { formatEditorialMasthead } from '../scripts/editorial-scene-motion.js';
 import { getCollection } from 'astro:content';
@@ -133,6 +134,8 @@ const nav = [
       rankingTitle={latestRanking?.data.title ?? 'Rankings de IA aplicada'}
       rankingHref={latestRanking ? `/rankings/${latestRanking.id}` : '/rankings'}
     />
+
+    <EditorMascot />
 
     <section class="editorial">
       <h2 class="eyebrow">// En esta edición</h2>
