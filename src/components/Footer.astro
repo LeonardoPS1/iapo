@@ -6,6 +6,7 @@ const year = new Date().getFullYear();
     <div class="footer-left">
       <span class="status-pill"><span class="status-dot"></span>EN VIVO · VIÑA DEL MAR, CL</span>
       <p class="mono coords">-33.0153° S · -71.5500° W</p>
+      <span class="footer-stamp mono" data-stamp aria-hidden="true">// CIERRE DE EDICIÓN</span>
     </div>
     <div class="footer-right">
       <p class="mono credit">© {year} ·
@@ -53,6 +54,17 @@ const year = new Date().getFullYear();
     color: var(--ink-faint);
     margin: 0;
   }
+  .footer-stamp {
+    align-self: flex-start;
+    padding: 4px 8px 3px;
+    border: 1px dashed var(--comic-red);
+    color: var(--comic-red);
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    transform: rotate(-2deg);
+    pointer-events: none;
+  }
   .credit {
     font-size: 12.5px;
     color: var(--ink-dim);
@@ -80,5 +92,8 @@ const year = new Date().getFullYear();
   }
   .legal-sep {
     color: var(--ink-faint);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .footer-stamp { transform: none; transition: none; }
   }
 </style>

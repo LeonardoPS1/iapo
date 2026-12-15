@@ -38,7 +38,7 @@ const collectionPage = {
     {prompts.map((p) => (
       <article class="prompt-card coupon" data-reveal>
         <div class="prompt-head">
-          <h2>{p.data.title}</h2>
+          <h2>{p.data.title}<span class="prompt-typewriter-cue" aria-hidden="true">▌</span></h2>
           {p.data.pilar && <span class="tag" data-pilar={p.data.pilar}>{pilarLabel[p.data.pilar]}</span>}
         </div>
         <pre><code>{p.data.text}</code></pre>
@@ -61,7 +61,22 @@ const collectionPage = {
   .prompt-card { padding: 24px; }
   .prompt-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 14px; flex-wrap: wrap; }
   .prompt-head h2 { font-size: 1.05rem; font-weight: 500; font-family: var(--font-body); }
+  .prompt-typewriter-cue {
+    display: inline-block;
+    margin-left: 0.18em;
+    color: var(--comic-red);
+    font-family: var(--font-mono);
+    font-size: 0.9em;
+    vertical-align: -0.04em;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .prompt-card.is-visible .prompt-typewriter-cue { animation: typewriter-caret 0.9s steps(1, end) 2; }
+  }
+  @keyframes typewriter-caret { 50% { opacity: 0; } }
   pre { white-space: pre-wrap; margin: 0; }
   .soon { max-width: 780px; margin: 34px 0 70px; padding: 40px 32px; text-align: center; }
   .soon p { color: var(--ink-faint); margin: 0; }
+  @media (prefers-reduced-motion: reduce) {
+    .prompt-typewriter-cue { animation: none; }
+  }
 </style>

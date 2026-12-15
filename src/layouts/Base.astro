@@ -93,13 +93,13 @@ const allData = variant === 'sheet'
 // Forma requerida por Astro 7: { forwards: {old, new}, backwards: {old, new} }.
 const paperOut = {
   name: 'paper-out',
-  duration: 0.42,
+  duration: 0.32,
   easing: 'cubic-bezier(0.77, 0, 0.175, 1)',
   direction: 'normal',
 };
 const paperIn = {
   name: 'paper-in',
-  duration: 0.42,
+  duration: 0.48,
   easing: 'cubic-bezier(0.23, 1, 0.32, 1)',
   direction: 'normal',
 };
@@ -161,7 +161,7 @@ const paperTransition = {
               for (const entry of entries) if (entry.isIntersecting) { entry.target.classList.add('is-visible'); io.unobserve(entry.target); }
             }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
             let step = 0;
-            els.forEach((el) => { if (!el.hasAttribute('data-stamp') && !el.hasAttribute('data-print-in')) (el as HTMLElement).style.transitionDelay = `${(step++ % 6) * 60}ms`; io.observe(el); });
+            els.forEach((el) => { if (!el.hasAttribute('data-stamp') && !el.hasAttribute('data-print-in') && !el.hasAttribute('data-headline-print')) (el as HTMLElement).style.transitionDelay = `${(step++ % 6) * 60}ms`; io.observe(el); });
             document.documentElement.classList.add('motion-ready');
           } else els.forEach((el) => el.classList.add('is-visible'));
         } catch { els.forEach((el) => el.classList.add('is-visible')); }

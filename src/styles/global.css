@@ -270,12 +270,12 @@ body[data-variant="sheet"] .footer .legal-sep { color: #9ca0a6; }
    ============================================================ */
 
 @keyframes paper-out {
-  from { opacity: 1; transform: translateY(0) rotateX(0deg) scale(1); }
-  to   { opacity: 0.15; transform: translateY(-5.5%) rotateX(3.5deg) scale(1.015); }
+  from { opacity: 1; filter: blur(0); transform: perspective(1400px) translateY(0) rotateX(0deg) scale(1); }
+  to   { opacity: 0.92; filter: blur(0.8px); transform: perspective(1400px) translateY(-2.4%) rotateX(1.2deg) scale(0.996); }
 }
 @keyframes paper-in {
-  from { opacity: 0; transform: translateY(6% ) rotateX(-3deg) scale(0.99); }
-  to   { opacity: 1; transform: translateY(0) rotateX(0deg) scale(1); }
+  from { opacity: 0; filter: blur(2px); transform: perspective(1400px) translateY(2.5%) rotateX(-1.4deg) scale(0.995); }
+  to   { opacity: 1; filter: blur(0); transform: perspective(1400px) translateY(0) rotateX(0deg) scale(1); }
 }
 /* mancha de tinta breve + hoja entrante (aplicado al group(root)) */
 @keyframes paper-swipe {
@@ -343,6 +343,21 @@ html.motion-ready [data-print-in] {
   transform: translateY(0) scaleY(1);
 }
 
+/* El titular se imprime un instante después de que llega la hoja. */
+html.motion-ready [data-headline-print] {
+  opacity: 0;
+  filter: blur(2px);
+  transform: translateY(0.18em) skewY(1deg);
+  transform-origin: left bottom;
+  transition: opacity 0.38s var(--ease-out), filter 0.38s var(--ease-out), transform 0.42s var(--ease-taste);
+  transition-delay: 90ms;
+}
+[data-headline-print].is-visible {
+  opacity: 1;
+  filter: blur(0);
+  transform: translateY(0) skewY(0);
+}
+
 /* ===== Sello de goma por sección — escala grande, rota y se posa ===== */
 html.motion-ready [data-stamp] {
   opacity: 0;
@@ -379,7 +394,7 @@ html.motion-ready [data-stamp] {
 /* respeto total por prefers-reduced-motion */
 @media (prefers-reduced-motion: reduce) {
   .ticker-track { animation: none; }
-  [data-print-in], [data-stamp] { opacity: 1; transform: none; filter: none; transition: none; }
+  [data-print-in], [data-stamp], [data-headline-print] { opacity: 1; transform: none; filter: none; transition: none; }
   .flip-digit.is-flip > span { animation: none; }
   ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) {
     animation-duration: 0.01ms !important;

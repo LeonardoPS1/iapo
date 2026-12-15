@@ -92,14 +92,14 @@ const relatedResources = {
   pilar={pilar}
 >
   <div class="mag-grid">
-    <main class="mag-main">
+      <main class="mag-main" data-reveal>
       <article class="post">
         <div class="post-meta">
           <span class="tag" data-pilar={pilar}>{pilarLabel}</span>
           <span class="eyebrow">{dateFmt}</span>
         </div>
         <div class="post-head" data-print-in data-reveal>
-          <h1 transition:name={`post-title-${currentId}`}>{title}</h1>
+          <h1 data-reveal data-headline-print transition:name={`post-title-${currentId}`}>{title}</h1>
           <span class="stamp" data-pilar={pilar} data-reveal data-stamp aria-hidden="true">// ARTÍCULO</span>
           <p class="deck">{description}</p>
         </div>

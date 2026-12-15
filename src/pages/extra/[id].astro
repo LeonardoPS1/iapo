@@ -20,10 +20,13 @@ const dateFmt = new Intl.DateTimeFormat('es-CL', {
 ---
 <Base title={note.data.title} description={note.data.description}>
   <article class="extra-note">
-    <div class="flag mono"><span class="dot" aria-hidden="true"></span>EXTRA · ÚLTIMO MOMENTO</div>
-    <p class="eyebrow date">{dateFmt}</p>
-    <h1>{note.data.title}</h1>
-    <p class="deck">{note.data.intro}</p>
+    <header class="extra-note__head" data-print-in data-reveal>
+      <div class="flag mono"><span class="dot" aria-hidden="true"></span>EXTRA · ÚLTIMO MOMENTO</div>
+      <p class="eyebrow date">{dateFmt}</p>
+      <h1 data-reveal data-headline-print>{note.data.title}</h1>
+      <p class="deck">{note.data.intro}</p>
+      <span class="extra-stamp mono" data-stamp aria-hidden="true">// EXTRA</span>
+    </header>
     <hr class="rule" />
 
     <div class="content prose-col">
@@ -51,6 +54,29 @@ const dateFmt = new Intl.DateTimeFormat('es-CL', {
 
 <style>
   .extra-note { padding: 40px 0 70px; }
+  .extra-note__head {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    padding: 22px clamp(18px, 4vw, 40px) 26px;
+    margin-bottom: 30px;
+    border: 1px solid var(--rule);
+    border-left: 4px solid var(--comic-red);
+    background: var(--paper-raised);
+    box-shadow: 0 8px 24px rgba(21, 23, 28, 0.06);
+  }
+  .extra-note__head::before {
+    content: '';
+    position: absolute;
+    z-index: 0;
+    inset: 0;
+    pointer-events: none;
+    background-image: radial-gradient(var(--ink) 0.8px, transparent 0.9px);
+    background-size: 9px 9px;
+    opacity: 0.07;
+    mask-image: linear-gradient(115deg, #000 0%, transparent 68%);
+  }
+  .extra-note__head > * { position: relative; z-index: 1; }
   .flag {
     display: inline-flex; align-items: center; gap: 8px;
     background: var(--comic-red); color: #fff; font-size: 11.5px; font-weight: 700;
@@ -64,6 +90,20 @@ const dateFmt = new Intl.DateTimeFormat('es-CL', {
 
   .date { margin: 16px 0 10px; }
   h1 { font-size: clamp(2rem, 4.8vw, 2.9rem); line-height: 1.08; max-width: 24ch; margin: 0 0 16px; font-weight: 800; }
+  .extra-stamp {
+    position: absolute;
+    top: 18px;
+    right: clamp(14px, 3vw, 28px);
+    padding: 5px 9px;
+    border: 1.5px dashed var(--comic-red);
+    background: var(--paper-raised);
+    color: var(--comic-red);
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.14em;
+    transform: rotate(3deg);
+    pointer-events: none;
+  }
   .deck { color: var(--ink-dim); font-size: 1.15rem; max-width: 60ch; margin: 0; }
   .rule { border: none; border-top: 2px solid var(--ink); margin: 30px 0; }
 
@@ -81,6 +121,12 @@ const dateFmt = new Intl.DateTimeFormat('es-CL', {
   .sources li { margin: 0.4em 0; }
 
   .back { margin-top: 40px; font-family: var(--font-mono); font-size: 13px; }
+  @media (prefers-reduced-motion: reduce) {
+    .extra-stamp { transform: none; transition: none; }
+  }
+  @media (max-width: 520px) {
+    .extra-stamp { position: static; display: inline-flex; margin-top: 18px; }
+  }
 </style>
 
 <script>
