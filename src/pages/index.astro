@@ -77,7 +77,8 @@ const nav = [
         </div>
       </div>
       <div class="mast-rule" aria-hidden="true"></div>
-      <nav class="mast-nav" aria-label="Principal">
+      <button class="mast-nav-toggle" type="button" data-nav-toggle aria-expanded="false" aria-controls="home-primary-nav"><span aria-hidden="true">☰</span><span>Secciones</span></button>
+      <nav class="mast-nav" id="home-primary-nav" data-mobile-nav aria-label="Principal">
         {nav.map((item) => (
           <a href={item.href} class={item.href === '/extra' ? 'nav-extra' : undefined}>
             {item.href === '/extra' && <span class="nav-extra-dot" aria-hidden="true"></span>}
@@ -208,11 +209,12 @@ const nav = [
   /* ===== Loader ===== */
   .loader {
     position: fixed; inset: 0; z-index: 50;
-    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px;
+    display: none; flex-direction: column; align-items: center; justify-content: center; gap: 18px;
     background: var(--ink); color: var(--paper);
     opacity: 1; visibility: visible;
     transition: opacity 0.7s var(--ease-out), visibility 0.7s var(--ease-out);
   }
+  html.motion-ready .loader { display: flex; }
   .loader.is-gone { opacity: 0; visibility: hidden; }
   .loader-kicker {
     font-size: 11px; letter-spacing: 0.22em; text-transform: uppercase;
@@ -285,6 +287,7 @@ const nav = [
     transform: translateY(8px);
     transition: opacity var(--dur-reveal) var(--ease-out), transform var(--dur-reveal) var(--ease-out);
   }
+  .mast-nav-toggle { display: none; }
   .mast-date { transition-delay: 0ms; }
   .mast-nameplate { transition-delay: 80ms; }
   .mast-edition { transition-delay: 160ms; }
@@ -369,7 +372,7 @@ const nav = [
     transition-delay: 320ms;
   }
   .sheet.is-revealed .hero-kicker { opacity: 1; transform: translateY(0); }
-  .hero-h1 { font-family: var(--font-display); font-weight: 600; line-height: 1.04; letter-spacing: -0.015em; margin: 0; }
+  .hero-h1 { font-family: var(--font-display); font-size: var(--type-display); font-weight: 600; line-height: 1.04; letter-spacing: -0.015em; margin: 0; }
   .hl-line { display: block; max-width: 100%; }
   .hl-line:nth-child(1) { font-size: clamp(2.5rem, 6.6vw, 4.1rem); }
   .hl-line:nth-child(2) { font-size: clamp(2.3rem, 6vw, 3.8rem); color: var(--ink-dim); }
@@ -660,6 +663,34 @@ const nav = [
     .press-cell:nth-child(2n) { border-right: none; padding-right: 0; }
     .press-cell:nth-child(n + 3) { border-top: 1px solid var(--rule); }
   }
+
+  @media (max-width: 640px) {
+    .sheet { padding: 28px 18px 36px; }
+    .mast-row { grid-template-columns: 1fr auto 1fr; gap: 8px; }
+    .mast-day, .mast-no { font-size: 10px; letter-spacing: 0.06em; }
+    .mast-loc, .mast-year { font-size: 9px; letter-spacing: 0.06em; }
+    .mast-nav-toggle { display: inline-flex; align-items: center; gap: 8px; margin: 10px auto; padding: 10px 14px; border: 1px solid var(--rule-strong); background: var(--paper-raised); color: var(--ink); font: 700 12px var(--font-mono); }
+    .mast-nav { flex-direction: column; align-items: stretch; gap: 0; padding: 0 12px 12px; }
+    html.nav-ready .mast-nav[hidden] { display: none; }
+    .mast-nav a { padding: 10px; border-top: 1px solid var(--rule); }
+    .hero { padding-top: 28px; }
+    .mag-grid { gap: 26px; }
+    .subscribe-inner { padding: 28px 18px; }
+  }
+
+  /* Static content is canonical; only the initialized motion layer may hide it. */
+  html:not(.motion-ready) .sheet,
+  html:not(.motion-ready) .mast-date,
+  html:not(.motion-ready) .mast-nameplate,
+  html:not(.motion-ready) .mast-edition,
+  html:not(.motion-ready) .mast-nav,
+  html:not(.motion-ready) .hero-kicker,
+  html:not(.motion-ready) .hl-line,
+  html:not(.motion-ready) .ed-item,
+  html:not(.motion-ready) .featured,
+  html:not(.motion-ready) .post-row,
+  html:not(.motion-ready) .subscribe,
+  html:not(.motion-ready) .press-strip { opacity: 1; transform: none; filter: none; }
 </style>
 
 <script>

@@ -31,7 +31,8 @@ const tickerItems = [
     </a>
   </div>
   <div class="tear-line nav-divider"></div>
-  <nav class="wrap nav">
+  <button class="nav-toggle" type="button" data-nav-toggle aria-expanded="false" aria-controls="site-primary-nav">Secciones</button>
+  <nav class="wrap nav" id="site-primary-nav" data-mobile-nav aria-label="Principal">
     {nav.map((item) => (
       <a href={item.href} class={item.href === '/extra' ? 'nav-extra' : undefined}>
         {item.href === '/extra' && <span class="nav-extra-dot" aria-hidden="true"></span>}
@@ -84,6 +85,7 @@ const tickerItems = [
     font-weight: 700;
     padding: 12px 28px;
   }
+  .nav-toggle { display: none; }
   .nav a {
     color: var(--ink-dim);
     position: relative;
@@ -168,7 +170,10 @@ const tickerItems = [
   @media (max-width: 560px) {
     .utility-bar { flex-direction: column; gap: 4px; padding: 8px 20px; text-align: center; }
     .nameplate-row { padding: 10px 20px 14px; }
-    .nav { gap: 16px; font-size: 11.5px; flex-wrap: wrap; padding: 10px 20px; }
+    .nav-toggle { display: block; margin: 0 auto 8px; padding: 9px 14px; border: 1px solid var(--rule-strong); background: var(--paper-raised); color: var(--ink); font: 700 12px var(--font-mono); }
+    .nav { flex-direction: column; align-items: stretch; gap: 0; font-size: 12px; padding: 0 20px 12px; }
+    html.nav-ready .nav[hidden] { display: none; }
+    .nav a { padding: 10px 6px; border-top: 1px solid var(--rule); }
   }
 </style>
 

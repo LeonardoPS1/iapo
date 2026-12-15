@@ -32,6 +32,9 @@
   --font-body: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
   --font-mono: 'JetBrains Mono', ui-monospace, 'SFMono-Regular', monospace;
 
+  --type-display: clamp(2.25rem, 6vw, 4rem);
+  --type-section: clamp(1.5rem, 3.2vw, 2.25rem);
+
   --radius: 3px;
   --shell: 1240px;
 
@@ -90,6 +93,8 @@ h1, h2, h3 {
   letter-spacing: -0.01em;
   margin: 0;
 }
+h1 { font-size: var(--type-display); }
+h2 { font-size: var(--type-section); }
 
 code, pre, .mono {
   font-family: var(--font-mono);
@@ -177,17 +182,17 @@ a.panel:hover { text-decoration: none; }
 }
 
 /* ===== Scroll reveal ===== */
-[data-reveal] {
+html.motion-ready [data-reveal] {
   opacity: 0;
   transform: translateY(14px);
   transition: opacity 0.55s ease, transform 0.55s ease;
 }
-[data-reveal].is-visible {
+html.motion-ready [data-reveal].is-visible {
   opacity: 1;
   transform: translateY(0);
 }
 @media (prefers-reduced-motion: reduce) {
-  [data-reveal] { opacity: 1; transform: none; transition: none; }
+  html.motion-ready [data-reveal] { opacity: 1; transform: none; transition: none; }
 }
 
 /* ===== Status pill ===== */
@@ -323,7 +328,7 @@ body[data-variant="sheet"] .footer .legal-sep { color: #9ca0a6; }
 
 /* ===== Entrada "print-in" — el texto se estampa sobre el papel
    (leve desenfoque + asentamiento vertical, como tinta fresca) ===== */
-[data-print-in] {
+html.motion-ready [data-print-in] {
   opacity: 0;
   filter: blur(5px);
   transform: translateY(8px) scaleY(1.06);
@@ -339,7 +344,7 @@ body[data-variant="sheet"] .footer .legal-sep { color: #9ca0a6; }
 }
 
 /* ===== Sello de goma por sección — escala grande, rota y se posa ===== */
-[data-stamp] {
+html.motion-ready [data-stamp] {
   opacity: 0;
   transform: scale(2.35) rotate(-10deg);
   transition:

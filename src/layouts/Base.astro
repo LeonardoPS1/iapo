@@ -154,35 +154,37 @@ const paperTransition = {
     <Footer />
     <script>
       function initReveal() {
-        const els = document.querySelectorAll('[data-reveal]');
-        if ('IntersectionObserver' in window && els.length) {
-          const io = new IntersectionObserver(
-            (entries) => {
-              for (const entry of entries) {
-                if (entry.isIntersecting) {
-                  entry.target.classList.add('is-visible');
-                  io.unobserve(entry.target);
-                }
-              }
-            },
-            { threshold: 0.12, rootMargin: '0px 0px -40px 0px' }
-          );
-          let step = 0;
-          els.forEach((el) => {
-            // Stamps are decorative and sit between content blocks in DOM order,
-            // so they must not consume a slot of the stagger cycle.
-            if (!el.hasAttribute('data-stamp') && !el.hasAttribute('data-print-in')) {
-              (el as HTMLElement).style.transitionDelay = `${(step % 6) * 60}ms`;
-              step += 1;
-            }
-            io.observe(el);
-          });
-        } else {
-          els.forEach((el) => el.classList.add('is-visible'));
-        }
+        const els = document.querySelectorAll('[data-reveal], [data-print-in], [data-stamp]');
+        try {
+          if ('IntersectionObserver' in window && els.length && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+            const io = new IntersectionObserver((entries) => {
+              for (const entry of entries) if (entry.isIntersecting) { entry.target.classList.add('is-visible'); io.unobserve(entry.target); }
+            }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
+            let step = 0;
+            els.forEach((el) => { if (!el.hasAttribute('data-stamp') && !el.hasAttribute('data-print-in')) (el as HTMLElement).style.transitionDelay = `${(step++ % 6) * 60}ms`; io.observe(el); });
+            document.documentElement.classList.add('motion-ready');
+          } else els.forEach((el) => el.classList.add('is-visible'));
+        } catch { els.forEach((el) => el.classList.add('is-visible')); }
       }
-      initReveal();
-      document.addEventListener('astro:page-load', initReveal);
+      function initMobileNavigation() {
+        document.querySelectorAll('[data-nav-toggle]').forEach((toggle) => {
+          const menu = document.getElementById(toggle.getAttribute('aria-controls') || '');
+          if (!menu || toggle.dataset.ready) return;
+          toggle.dataset.ready = 'true';
+          const mobile = window.matchMedia('(max-width: 560px)');
+          menu.hidden = mobile.matches;
+          const setOpen = (open: boolean) => { toggle.setAttribute('aria-expanded', String(open)); menu.hidden = !open; };
+          toggle.addEventListener('click', () => setOpen(toggle.getAttribute('aria-expanded') !== 'true'));
+          menu.addEventListener('keydown', (event) => { if (event.key === 'Escape') { setOpen(false); (toggle as HTMLButtonElement).focus(); } });
+          menu.addEventListener('click', (event) => { if ((event.target as HTMLElement).closest('a')) setOpen(false); });
+          mobile.addEventListener('change', (event) => { toggle.hidden = !event.matches; menu.hidden = event.matches && toggle.getAttribute('aria-expanded') !== 'true'; });
+          toggle.hidden = !mobile.matches;
+        });
+        document.documentElement.classList.add('nav-ready');
+      }
+      function initializeEditorialEnhancements() { initReveal(); initMobileNavigation(); }
+      initializeEditorialEnhancements();
+      document.addEventListener('astro:page-load', initializeEditorialEnhancements);
     </script>
   </body>
 </html>
