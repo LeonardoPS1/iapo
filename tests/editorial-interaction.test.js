@@ -29,3 +29,8 @@ test('lead Extra uses an immediate dismissible modal, independent of persistent 
   assert.doesNotMatch(source, /localStorage|whenCoverCleared|FLOOR_MS/);
   assert.match(source, /translateZ\(-/);
 });
+
+test('Extra makes three full turns before settling', () => {
+  const source = component('ExtraFlash');
+  assert.match(source, /rotate\(-1080deg\)/);
+});
