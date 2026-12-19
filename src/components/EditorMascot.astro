@@ -15,7 +15,6 @@ const searchIndex = [
     href: data.kind === 'prompt' ? `/prompts#${editorialSlug(data.title)}` : `/repos#repo-${id}`,
   })),
 ];
-const { compact = false } = Astro.props;
 const recommendation = recommendEditorial(searchIndex, Astro.url.pathname);
 const labels = { article: 'Artículo', prompt: 'Prompt', repo: 'Repositorio' };
 const picks = [
@@ -26,9 +25,17 @@ const picks = [
 ];
 ---
 
-<section class:list={["editor-mascot", { compact }]} data-editor-mascot aria-labelledby="editor-mascot-title">
+<section class="editor-mascot" data-editor-mascot aria-label="Asistente editorial">
   <editor-assistant>
-    <div class="editor-caption">
+    <details class="editor-companion" data-editor-companion>
+      <summary data-editor-launcher>
+        <svg data-editor-poster viewBox="-3 -2 29 32" aria-hidden="true">
+        {blocks.map(({ x, y, width, height, color }) =>
+          <rect x={x} y={28 - y - height} width={width} height={height} fill={color} />)}
+      </svg>
+        <span>El Editor</span>
+      </summary>
+      <div class="editor-caption" aria-labelledby="editor-mascot-title">
       <span class="editor-kicker">// DESDE LA REDACCIÓN</span>
       <h2 id="editor-mascot-title">El Editor</h2>
       <p>Cuéntame qué necesitas y buscaré artículos, prompts y repositorios de IAPO.</p>
@@ -56,13 +63,9 @@ const picks = [
           </details>
         ))}
       </div>
-</div>
-    <div class="editor-stage" data-editor-stage>
-      <svg data-editor-poster viewBox="-3 -2 29 32" role="img" aria-label="Periódico pixelado con lentes, líneas verdes y un lápiz rojo">
-        {blocks.map(({ x, y, width, height, color }) =>
-          <rect x={x} y={28 - y - height} width={width} height={height} fill={color} />)}
-      </svg>
-    </div>
+      </div>
+    </details>
+    {recommendation && <a class="editor-preview" href={recommendation.href}>Sugerencia: {recommendation.title}</a>}
   </editor-assistant>
 </section>
 
@@ -74,6 +77,15 @@ const picks = [
       if (this.cleanup) return;
       const events = new AbortController();
       const options = { signal: events.signal };
+      const companion = this.querySelector<HTMLDetailsElement>('[data-editor-companion]')!;
+      const launcher = this.querySelector<HTMLElement>('[data-editor-launcher]')!;
+      this.addEventListener('keydown', event => {
+        if (event.key === 'Escape' && companion.open) {
+          event.preventDefault();
+          companion.open = false;
+          launcher.focus();
+        }
+      }, options);
       const form = this.querySelector<HTMLFormElement>('[data-editor-search]')!;
       const query = this.querySelector<HTMLInputElement>('#editor-query')!;
       const results = this.querySelector<HTMLOListElement>('[data-editor-search-results]')!;
@@ -116,17 +128,74 @@ const picks = [
 
 <style>
   .editor-mascot {
-    margin-block: 32px;
-    border-block: 1px solid var(--ink);
-    background: var(--paper-raised);
+    position: fixed;
+    inset-inline-end: max(12px, env(safe-area-inset-right, 0px));
+    inset-block-end: max(12px, env(safe-area-inset-bottom, 0px));
+    z-index: 10;
+    color: var(--ink);
   }
 
-  editor-assistant {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  .editor-companion > summary {
+    display: flex;
     align-items: center;
-    gap: 14px;
-    padding: clamp(18px, 4vw, 38px);
+    gap: 6px;
+    width: max-content;
+    margin-inline-start: auto;
+    padding: 3px 10px 3px 4px;
+    border: 1px solid var(--ink);
+    background: var(--paper-raised);
+    box-shadow: 3px 3px 0 var(--ink);
+    cursor: pointer;
+    font: 600 .74rem/1 var(--font-mono);
+    list-style: none;
+  }
+
+  .editor-companion > summary::-webkit-details-marker { display: none; }
+  .editor-companion > summary:focus-visible, .editor-preview:focus-visible { outline: 2px solid var(--core); outline-offset: 3px; }
+  [data-editor-poster] { width: 40px; height: 42px; shape-rendering: crispEdges; }
+
+  .editor-caption {
+    position: absolute;
+    inset-inline-end: 0;
+    inset-block-end: calc(100% + 12px);
+    width: min(360px, calc(100vw - 36px));
+    max-height: max(120px, calc(100dvh - 96px));
+    box-sizing: border-box;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 14px;
+    border: 1px solid var(--ink);
+    background: var(--paper-raised);
+    box-shadow: 4px 4px 0 var(--ink);
+  }
+
+  .editor-preview {
+    position: absolute;
+    inset-inline-end: calc(100% + 12px);
+    inset-block-end: 8px;
+    width: max-content;
+    max-width: 210px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    padding: 5px 8px;
+    background: var(--paper-raised);
+    border: 1px solid var(--ink-faint);
+    color: var(--ink);
+    font: .7rem/1.4 var(--font-mono);
+  }
+
+  .editor-companion[open] + .editor-preview { display: none; }
+  @media (max-width: 700px) { .editor-preview { display: none; } }
+
+  @media (prefers-reduced-motion: no-preference) {
+    [data-editor-poster] { animation: editor-idle 8s steps(1, end) 3 both; }
+  }
+  @keyframes editor-idle {
+    0%, 9%, 100% { transform: translateY(0); }
+    3%, 6% { transform: translateY(-4px); }
+    5% { transform: translateY(-6px) rotate(-4deg); }
+    8% { transform: translateY(-2px); }
   }
 
   .editor-kicker {
@@ -134,7 +203,7 @@ const picks = [
     color: var(--ink-faint);
   }
 
-  h2 { margin: 6px 0; font-size: clamp(2rem, 5vw, 3rem); }
+  h2 { margin: 6px 0; font-size: 1.6rem; }
   .editor-caption > p { margin: 8px 0 14px; }
   .editor-search { margin-bottom: 16px; }
   .editor-search label { display: block; margin-bottom: 6px; font-weight: 650; }
@@ -144,11 +213,11 @@ const picks = [
   .editor-search-message { margin: 8px 0 0; font-size: .85rem; }
   .editor-search-message:empty, .editor-search-results:empty { display: none; }
   .editor-search-results { margin: 8px 0 0; padding-left: 1.2rem; }
-  .editor-search-results li { padding: 6px 0; overflow-wrap: anywhere; border-bottom: 1px solid var(--ink-faint); }
-  .editor-search-results small { display: block; font-family: var(--font-mono); color: var(--ink-faint); }
-  .editor-search-results a { font-weight: 650; text-decoration: underline; }
-  .editor-search-results p { margin: 2px 0 0; font-size: .85rem; }
-  .editor-search input:focus-visible, .editor-search-results a:focus-visible { outline: 2px solid var(--core); outline-offset: 2px; }
+  .editor-search-results :global(li) { padding: 6px 0; overflow-wrap: anywhere; border-bottom: 1px solid var(--ink-faint); }
+  .editor-search-results :global(small) { display: block; font-family: var(--font-mono); color: var(--ink-faint); }
+  .editor-search-results :global(a) { font-weight: 650; text-decoration: underline; }
+  .editor-search-results :global(p) { margin: 2px 0 0; font-size: .85rem; }
+  .editor-search input:focus-visible, .editor-search-results :global(a:focus-visible) { outline: 2px solid var(--core); outline-offset: 2px; }
   .editor-guidance { display: grid; gap: 5px; margin: 0 0 14px; }
   .editor-guidance details { padding: 0 10px; border-left: 2px solid var(--core); background: var(--paper); }
   .editor-guidance summary { padding: 10px 0; font-weight: 650; cursor: pointer; }
@@ -170,33 +239,6 @@ const picks = [
   button:hover { background: var(--ink); color: var(--paper-raised); }
   button:focus-visible { outline: 2px solid var(--core); outline-offset: 3px; }
 
-  .editor-stage {
-    position: relative;
-    block-size: clamp(215px, 42vw, 290px);
-    background: radial-gradient(ellipse at center, #f3e8d7 0%, transparent 70%);
-  }
-
-  .editor-stage svg {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    image-rendering: pixelated;
-  }
-
-  .editor-stage svg { shape-rendering: crispEdges; }
-
-  @media (max-width: 600px) {
-    editor-assistant { grid-template-columns: minmax(0, 1fr); }
-    .editor-stage { grid-row: 1; }
-  }
   .editor-recommendation { display: grid; gap: 6px; margin: 0 0 14px; padding: 12px; background: var(--paper); border-left: 3px solid var(--core); }
   .editor-recommendation a { font-weight: 650; text-decoration: underline; overflow-wrap: anywhere; }
-  .compact { width: min(100% - 32px, 700px); margin: 32px auto; }
-  .compact editor-assistant { grid-template-columns: minmax(0, 1fr) 76px; gap: 10px; padding: 14px; }
-  .compact .editor-stage { grid-row: auto; align-self: start; }
-  @media (max-width: 480px) {
-    .compact editor-assistant { grid-template-columns: minmax(0, 1fr); }
-    .compact .editor-stage { display: none; }
-  }
 </style>
