@@ -13,9 +13,9 @@ const { edition, date, featureTitle, featureHref, rankingTitle, rankingHref } = 
 
 <section class="editorial-paper panel" data-editorial-scene data-edition={edition} data-date={date} data-feature-title={featureTitle} data-ranking-title={rankingTitle} aria-labelledby="scene-title">
   <div class="scene-copy">
-    <span class="eyebrow mono" data-scene-edition>// PAPEL EN MOVIMIENTO · EDICIÓN Nº{edition}</span>
-    <h2 id="scene-title">Una edición que se despliega.</h2>
-    <p>La edición se abre a medida que avanzas. Los titulares están disponibles también en la vista impresa.</p>
+    <span class="eyebrow mono" data-scene-edition>// EN LA EDICIÓN · EDICIÓN Nº{edition}</span>
+    <h2 id="scene-title">La edición en portada</h2>
+    <p>La nota destacada y el ranking más reciente, juntos en la edición.</p>
     <div class="scene-stories">
       <a class="scene-story" href={featureHref}>
         <span class="scene-story-kicker mono">PORTADA</span>
@@ -39,113 +39,8 @@ const { edition, date, featureTitle, featureHref, rankingTitle, rankingHref } = 
         <span class="poster-rule"></span>
       </div>
     </div>
-    <div class="scene-controls" data-scene-controls hidden>
-      <button class="scene-button mono" type="button" data-scene-enable>Activar hoja 3D</button>
-      <p class="scene-status mono" data-scene-status role="status" aria-live="polite">La edición impresa está disponible en todo momento.</p>
-    </div>
-  </div>
+</div>
 </section>
-
-<script>
-  import { canActivateEditorialScene } from '../scripts/editorial-scene-motion.js';
-  import { watchEditorialViewport } from '../scripts/editorial-viewport.js';
-
-  let disposeScene = null;
-  let loadToken = 0;
-  let sceneEvents: AbortController | undefined;
-
-  function disposeActiveScene() {
-    loadToken++;
-    sceneEvents?.abort();
-    disposeScene?.();
-    disposeScene = null;
-    document.querySelectorAll('[data-editorial-scene]').forEach((root) => {
-      root.removeAttribute('data-scene-active');
-      root.removeAttribute('data-scene-bound');
-      root.querySelector('[data-scene-enable]')?.removeAttribute('disabled');
-    });
-  }
-
-  function bootEditorialScene() {
-    const root = document.querySelector<HTMLElement>('[data-editorial-scene]');
-    if (!root || root.dataset.sceneBound) return;
-    root.dataset.sceneBound = 'true';
-
-    const controls = root.querySelector<HTMLElement>('[data-scene-controls]');
-    const button = root.querySelector<HTMLButtonElement>('[data-scene-enable]');
-    const status = root.querySelector<HTMLElement>('[data-scene-status]');
-    const stage = root.querySelector<HTMLElement>('[data-scene-stage]');
-    if (!controls || !button || !status || !stage) return;
-
-    const saveData = Boolean((navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData);
-    const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
-    const webgl2 = typeof window.WebGL2RenderingContext !== 'undefined';
-    const capable = () => canActivateEditorialScene({ userRequested: true, webgl2, reducedMotion: motion.matches, saveData });
-    sceneEvents = new AbortController();
-    const { signal } = sceneEvents;
-    let optedOut = false;
-    let failed = false;
-
-    function showPrint(message = 'Vista impresa.') {
-      ++loadToken;
-      disposeScene?.();
-      disposeScene = null;
-      root.removeAttribute('data-scene-active');
-      button.textContent = 'Activar hoja 3D';
-      button.disabled = false;
-      controls.hidden = failed || !capable();
-      status.textContent = message;
-    }
-
-    async function start() {
-      if (!capable() || failed || button.disabled || disposeScene) return;
-      const token = ++loadToken;
-      button.disabled = true;
-      status.textContent = 'Preparando la hoja…';
-      try {
-        const { mountEditorialScene } = await import('../scripts/editorial-scene.js');
-        if (token !== loadToken || signal.aborted || !root.isConnected || !capable()) return;
-        disposeScene = mountEditorialScene({
-          host: stage,
-          edition: Number(root.dataset.edition || 1),
-          masthead: 'iapo.cl · IA aplicada',
-          date: root.dataset.date || '',
-          featureTitle: root.dataset.featureTitle || '',
-          rankingTitle: root.dataset.rankingTitle || '',
-          onUnavailable: (message) => {
-            failed = true;
-            showPrint(message);
-          },
-        });
-        root.setAttribute('data-scene-active', 'true');
-        button.textContent = 'Volver a la vista impresa';
-        button.disabled = false;
-        status.textContent = 'Hoja activa. La página se despliega al avanzar por el contenido.';
-      } catch {
-        failed = true;
-        showPrint('No se pudo iniciar WebGL. La portada impresa sigue disponible.');
-      }
-    }
-    showPrint();
-    button.addEventListener('click', () => {
-      if (disposeScene) {
-        optedOut = true;
-        showPrint();
-      } else start();
-    }, { signal });
-    motion.addEventListener('change', () => {
-      showPrint();
-      if (capable() && !optedOut) watchEditorialViewport(stage, signal, start);
-    }, { signal });
-    if (capable()) watchEditorialViewport(stage, signal, () => { if (!optedOut) start(); });
-  }
-
-  bootEditorialScene();
-  document.addEventListener('astro:page-load', bootEditorialScene);
-  document.addEventListener('astro:before-swap', disposeActiveScene);
-  window.addEventListener('pagehide', disposeActiveScene);
-  window.addEventListener('pageshow', bootEditorialScene);
-</script>
 
 <style>
   .editorial-paper { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 28px; align-items: center; margin: 0 0 40px; padding: 26px; border-top: 3px solid var(--ink); background: color-mix(in srgb, var(--core) 4%, var(--paper-raised)); }
@@ -154,7 +49,6 @@ const { edition, date, featureTitle, featureHref, rankingTitle, rankingHref } = 
   .scene-stories { display: grid; gap: 9px; margin-top: 18px; }
   .scene-story { display: grid; gap: 4px; padding: 10px 12px; border-left: 2px solid var(--core); background: var(--paper); color: var(--ink); }
   .scene-story:hover { color: var(--core); text-decoration: none; }
-  .scene-story:focus-visible, .scene-button:focus-visible { outline: 2px solid var(--core); outline-offset: 3px; }
   .scene-story-kicker { color: var(--comic-red); font-size: 9px; font-weight: 700; letter-spacing: .13em; }
   .scene-story strong { font: 600 1rem/1.3 var(--font-display); }
   .scene-visual { min-width: 0; }
@@ -169,13 +63,6 @@ const { edition, date, featureTitle, featureHref, rankingTitle, rankingHref } = 
   .poster-subtitle { display: -webkit-box; overflow: hidden; margin-top: auto; padding-top: 12px; border-top: 1px solid var(--rule); color: var(--ink-dim); font: 500 .75rem/1.25 var(--font-display); -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
   .poster-rule { height: 2px; margin-top: 8px; background: repeating-linear-gradient(90deg, var(--ink) 0 2px, transparent 2px 6px); opacity: .55; }
   :global(.editorial-scene-canvas) { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; }
-  [data-scene-active] .scene-poster { opacity: 0; }
-  .scene-controls { display: flex; align-items: flex-start; gap: 10px; flex-wrap: wrap; margin-top: 8px; }
-  .scene-controls[hidden] { display: none !important; }
-  .scene-button { padding: 8px 11px; border: 1px solid var(--core); color: var(--paper); background: var(--core); font-size: 10px; font-weight: 700; cursor: pointer; }
-  .scene-button:hover:not(:disabled) { background: var(--ink); border-color: var(--ink); }
-  .scene-button:disabled { cursor: wait; opacity: .65; }
-  .scene-status { flex: 1 1 100%; margin: 0; color: var(--ink-faint); font-size: 9px; line-height: 1.5; }
   @media (max-width: 700px) { .editorial-paper { grid-template-columns: 1fr; gap: 16px; padding: 20px; } .scene-stage { height: 250px; } }
   @media (prefers-reduced-motion: reduce) { .scene-poster { transition: none; transform: none; } }
 </style>

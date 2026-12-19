@@ -1,6 +1,7 @@
 ---
 import { ClientRouter } from 'astro:transitions';
 import Header from '../components/Header.astro';
+import EditorMascot from '../components/EditorMascot.astro';
 import Footer from '../components/Footer.astro';
 import BaseHead from '../components/BaseHead.astro';
 import InkCursor from '../components/InkCursor.astro';
@@ -151,6 +152,7 @@ const paperTransition = {
     <main class={variant === 'sheet' ? 'sheet-stage' : 'wrap'}>
       <slot />
     </main>
+    {variant !== 'sheet' && /^\/(blog|prompts|repos|lab|rankings|extra)(?:\/|$)/.test(Astro.url.pathname) && <EditorMascot compact />}
     <Footer />
     <script>
       function initReveal() {

@@ -32,3 +32,24 @@ export function searchEditorial(index, query) {
     .slice(0, 5)
     .map(result => result.item);
 }
+
+const cleanPath = value => value.replace(/\/+$/, '') || '/';
+
+export function recommendEditorial(index, pathname) {
+  const path = cleanPath(pathname);
+  if (path.startsWith('/blog/')) {
+    const current = index.find(item => cleanPath(item.href) === path);
+    if (!current) return null;
+    return searchEditorial(
+      index.filter(item => cleanPath(item.href) !== path),
+      `${current.title} ${current.keywords ?? ''}`,
+    )[0] ?? null;
+  }
+  const defaultKind = {
+    '/': 'article', '/blog': 'article', '/prompts': 'prompt', '/repos': 'repo',
+    '/rankings': 'repo', '/lab': 'prompt', '/extra': 'article',
+  }[path.split('/').slice(0, 2).join('/')];
+  if (!defaultKind) return null;
+  return index.filter(item => item.kind === defaultKind)
+    .sort((a, b) => (b.date ?? 0) - (a.date ?? 0) || a.href.localeCompare(b.href, 'es'))[0] ?? null;
+}

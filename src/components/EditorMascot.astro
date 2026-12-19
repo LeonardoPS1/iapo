@@ -1,7 +1,7 @@
 ---
 import { getCollection } from 'astro:content';
 import { editorBlocks } from '../scripts/editor-voxel.js';
-import { editorialSlug } from '../scripts/editorial-search.js';
+import { editorialSlug, recommendEditorial } from '../scripts/editorial-search.js';
 
 const blocks = editorBlocks().sort((a, b) => (a.z + a.depth) - (b.z + b.depth));
 const [articles, library] = await Promise.all([
@@ -9,12 +9,15 @@ const [articles, library] = await Promise.all([
   getCollection('library', ({ data }) => !data.draft && (data.kind === 'prompt' || (data.kind === 'repo' && Boolean(data.url)))),
 ]);
 const searchIndex = [
-  ...articles.map(({ id, data }) => ({ kind: 'article', title: data.title, description: data.description, keywords: data.tags.join(' '), href: `/blog/${id}` })),
+  ...articles.map(({ id, data }) => ({ kind: 'article', title: data.title, description: data.description, date: data.pubDate.valueOf(), keywords: data.tags.join(' '), href: `/blog/${id}` })),
   ...library.map(({ id, data }) => ({
     kind: data.kind, title: data.title, description: data.description, keywords: data.repo ?? '',
     href: data.kind === 'prompt' ? `/prompts#${editorialSlug(data.title)}` : `/repos#repo-${id}`,
   })),
 ];
+const { compact = false } = Astro.props;
+const recommendation = recommendEditorial(searchIndex, Astro.url.pathname);
+const labels = { article: 'Artículo', prompt: 'Prompt', repo: 'Repositorio' };
 const picks = [
   ['Ponerme al día', 'Empieza por la noticia destacada y su contexto, sin recorrer todo el archivo.', '/extra', 'Ver la última noticia'],
   ['Resolver una tarea', 'Encuentra un punto de partida para clasificar consultas, extraer datos o revisar código.', '/prompts', 'Explorar prompts'],
@@ -23,12 +26,18 @@ const picks = [
 ];
 ---
 
-<section class="editor-mascot" data-editor-mascot aria-labelledby="editor-mascot-title">
-  <editor-voxel>
+<section class:list={["editor-mascot", { compact }]} data-editor-mascot aria-labelledby="editor-mascot-title">
+  <editor-assistant>
     <div class="editor-caption">
       <span class="editor-kicker">// DESDE LA REDACCIÓN</span>
       <h2 id="editor-mascot-title">El Editor</h2>
       <p>Cuéntame qué necesitas y buscaré artículos, prompts y repositorios de IAPO.</p>
+      {recommendation && (
+        <aside class="editor-recommendation" data-editor-recommendation aria-label="Sugerencia de El Editor">
+          <strong class="editor-kicker">{Astro.url.pathname.startsWith('/blog/') ? 'PARA SEGUIR LEYENDO' : 'SUGERENCIA DE LA REDACCIÓN'} · {labels[recommendation.kind]}</strong>
+          <a href={recommendation.href}>{recommendation.title} →</a>
+        </aside>
+      )}
       <form class="editor-search" data-editor-search data-index={JSON.stringify(searchIndex)} hidden>
         <label for="editor-query">¿En qué estás trabajando?</label>
         <div class="editor-search-controls">
@@ -47,39 +56,22 @@ const picks = [
           </details>
         ))}
       </div>
-      <div class="editor-open">
-        <button type="button" data-editor-open hidden>Ver en 3D</button>
-      </div>
-      <div class="editor-actions" data-editor-actions hidden>
-        <button type="button" data-editor-turn="-1" aria-label="Girar a la izquierda">← Girar</button>
-        <button type="button" data-editor-turn="1" aria-label="Girar a la derecha">Girar →</button>
-        <button type="button" data-editor-close>Volver a la ilustración</button>
-      </div>
-      <p class="editor-status" data-editor-status role="status"></p>
-    </div>
+</div>
     <div class="editor-stage" data-editor-stage>
       <svg data-editor-poster viewBox="-3 -2 29 32" role="img" aria-label="Periódico pixelado con lentes, líneas verdes y un lápiz rojo">
         {blocks.map(({ x, y, width, height, color }) =>
           <rect x={x} y={28 - y - height} width={width} height={height} fill={color} />)}
       </svg>
     </div>
-  </editor-voxel>
+  </editor-assistant>
 </section>
 
 <script>
-  import { watchEditorialViewport } from '../scripts/editorial-viewport.js';
   import { searchEditorial } from '../scripts/editorial-search.js';
 
-  class EditorVoxel extends HTMLElement {
+  class EditorAssistant extends HTMLElement {
     connectedCallback() {
       if (this.cleanup) return;
-      const open = this.querySelector<HTMLButtonElement>('[data-editor-open]')!;
-      const close = this.querySelector<HTMLButtonElement>('[data-editor-close]')!;
-      const actions = this.querySelector<HTMLElement>('[data-editor-actions]')!;
-      const stage = this.querySelector<HTMLElement>('[data-editor-stage]')!;
-      const status = this.querySelector<HTMLElement>('[data-editor-status]')!;
-      const root = this.closest('[data-editor-mascot]')!;
-      const motion = matchMedia('(prefers-reduced-motion: reduce)');
       const events = new AbortController();
       const options = { signal: events.signal };
       const form = this.querySelector<HTMLFormElement>('[data-editor-search]')!;
@@ -110,72 +102,16 @@ const picks = [
       }, options);
       form.hidden = false;
       fallback.hidden = true;
-      let attempt = 0;
-      let viewer: ReturnType<typeof import('../scripts/editor-viewer.js').mountEditor> | undefined;
-      const saveData = Boolean((navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData);
-      let unavailable = saveData || !('WebGL2RenderingContext' in window) || !('ResizeObserver' in window);
-      let optedOut = false;
-
-      function reset(message = '', returnFocus = false) {
-        attempt++;
-        viewer?.dispose();
-        viewer = undefined;
-        root.removeAttribute('data-active');
-        actions.hidden = true;
-        open.hidden = motion.matches || unavailable;
-        open.disabled = false;
-        status.textContent = message;
-        if (returnFocus && !open.hidden) open.focus();
-      }
-
-      reset();
-      motion.addEventListener('change', () => reset(motion.matches ? 'Vista fija con movimiento reducido.' : ''), options);
-      close.addEventListener('click', () => { optedOut = true; reset('', true); }, options);
-      for (const button of actions.querySelectorAll<HTMLButtonElement>('[data-editor-turn]')) {
-        button.addEventListener('click', () => viewer?.turn(Number(button.dataset.editorTurn)), options);
-      }
-
-      const start = async (manual = false) => {
-        if (motion.matches || unavailable || viewer || open.disabled || (!manual && optedOut)) return;
-        const request = ++attempt;
-        open.disabled = true;
-        status.textContent = 'Cargando el modelo…';
-        try {
-          const { mountEditor } = await import('../scripts/editor-viewer.js');
-          if (request !== attempt || !this.isConnected || motion.matches) return;
-          viewer = mountEditor(stage, () => {
-            unavailable = true;
-            reset('La vista 3D dejó de estar disponible. Se mantiene la ilustración.');
-          });
-          open.hidden = true;
-          actions.hidden = false;
-          root.setAttribute('data-active', '');
-          status.textContent = 'Modelo activo. Usa los controles para girarlo.';
-          if (manual) actions.querySelector<HTMLButtonElement>('button')?.focus({ preventScroll: true });
-        } catch {
-          if (request !== attempt) return;
-          unavailable = true;
-          reset('No fue posible abrir la vista 3D. Se mantiene la ilustración.');
-        }
-      };
-      open.addEventListener('click', () => start(true), options);
-      if (!motion.matches && !unavailable) watchEditorialViewport(stage, events.signal, () => start());
-
-      this.cleanup = () => {
-        events.abort();
-        reset();
-      };
+      this.cleanup = () => events.abort();
     }
 
     cleanup?: () => void;
-
     disconnectedCallback() {
       this.cleanup?.();
       this.cleanup = undefined;
     }
   }
-
-  if (!customElements.get('editor-voxel')) customElements.define('editor-voxel', EditorVoxel);
+  if (!customElements.get('editor-assistant')) customElements.define('editor-assistant', EditorAssistant);
 </script>
 
 <style>
@@ -185,7 +121,7 @@ const picks = [
     background: var(--paper-raised);
   }
 
-  editor-voxel {
+  editor-assistant {
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     align-items: center;
@@ -193,7 +129,7 @@ const picks = [
     padding: clamp(18px, 4vw, 38px);
   }
 
-  .editor-kicker, .editor-status {
+  .editor-kicker {
     font: 0.75rem/1.5 var(--font-mono);
     color: var(--ink-faint);
   }
@@ -219,7 +155,6 @@ const picks = [
   .editor-guidance p { margin: 0 0 5px; font-size: .88rem; }
   .editor-guidance a { display: inline-block; margin-bottom: 10px; color: var(--core); text-decoration: underline; }
   .editor-guidance summary:focus-visible, .editor-guidance a:focus-visible { outline: 2px solid var(--core); outline-offset: 3px; }
-  .editor-actions { display: flex; flex-wrap: wrap; gap: 6px; }
   [hidden] { display: none !important; }
 
   button {
@@ -234,7 +169,6 @@ const picks = [
 
   button:hover { background: var(--ink); color: var(--paper-raised); }
   button:focus-visible { outline: 2px solid var(--core); outline-offset: 3px; }
-  .editor-status:empty { display: none; }
 
   .editor-stage {
     position: relative;
@@ -242,8 +176,7 @@ const picks = [
     background: radial-gradient(ellipse at center, #f3e8d7 0%, transparent 70%);
   }
 
-  .editor-stage svg,
-  .editor-stage :global(canvas) {
+  .editor-stage svg {
     position: absolute;
     inset: 0;
     width: 100%;
@@ -252,10 +185,18 @@ const picks = [
   }
 
   .editor-stage svg { shape-rendering: crispEdges; }
-  [data-active] [data-editor-poster] { visibility: hidden; }
 
   @media (max-width: 600px) {
-    editor-voxel { grid-template-columns: minmax(0, 1fr); }
+    editor-assistant { grid-template-columns: minmax(0, 1fr); }
     .editor-stage { grid-row: 1; }
+  }
+  .editor-recommendation { display: grid; gap: 6px; margin: 0 0 14px; padding: 12px; background: var(--paper); border-left: 3px solid var(--core); }
+  .editor-recommendation a { font-weight: 650; text-decoration: underline; overflow-wrap: anywhere; }
+  .compact { width: min(100% - 32px, 700px); margin: 32px auto; }
+  .compact editor-assistant { grid-template-columns: minmax(0, 1fr) 76px; gap: 10px; padding: 14px; }
+  .compact .editor-stage { grid-row: auto; align-self: start; }
+  @media (max-width: 480px) {
+    .compact editor-assistant { grid-template-columns: minmax(0, 1fr); }
+    .compact .editor-stage { display: none; }
   }
 </style>

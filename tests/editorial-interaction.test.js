@@ -14,13 +14,12 @@ test('editor offers editorial choices before WebGL is available', () => {
   assert.match(source, /<details name="editor-guidance">/);
   for (const href of ['/extra', '/prompts', '/lab', '/rankings']) assert.ok(source.includes(href));
 });
-test('both renderers progressively start when they enter view', () => {
+test('the cover and editorial assistant no longer initialize decorative WebGL', () => {
   for (const name of ['EditorMascot', 'EditorialScene']) {
     const source = component(name);
-    assert.match(source, /watchEditorialViewport/);
-    assert.match(source, /prefers-reduced-motion/);
-    assert.match(source, /saveData/);
+    assert.doesNotMatch(source, /watchEditorialViewport|WebGL|<canvas|Activar hoja 3D|Ver en 3D/);
   }
+  assert.match(component('EditorMascot'), /data-editor-recommendation/);
 });
 test('lead Extra uses an immediate dismissible modal, independent of persistent storage or the cover loader', () => {
   const source = component('ExtraFlash');
