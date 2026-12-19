@@ -2,7 +2,7 @@
 import Base from '../layouts/Base.astro';
 import { getCollection } from 'astro:content';
 
-const allRepos = await getCollection('library', ({ data }) => data.kind === 'repo' && !data.draft);
+const allRepos = await getCollection('library', ({ data }) => data.kind === 'repo' && !data.draft && Boolean(data.url));
 const repos = allRepos.sort((a, b) => a.data.order - b.data.order);
 
 const collectionPage = {
@@ -32,7 +32,7 @@ const collectionPage = {
 
   <div class="repo-list">
     {repos.map((repo) => (
-      <a href={repo.data.url} target="_blank" rel="noopener" class="repo-card panel">
+      <a id={`repo-${repo.id}`} href={repo.data.url} target="_blank" rel="noopener" class="repo-card panel">
         <span class="repo-name mono">{repo.data.title} ↗</span>
         <p>{repo.data.description}</p>
       </a>

@@ -1,7 +1,20 @@
 ---
+import { getCollection } from 'astro:content';
 import { editorBlocks } from '../scripts/editor-voxel.js';
+import { editorialSlug } from '../scripts/editorial-search.js';
 
 const blocks = editorBlocks().sort((a, b) => (a.z + a.depth) - (b.z + b.depth));
+const [articles, library] = await Promise.all([
+  getCollection('blog', ({ data }) => !data.draft),
+  getCollection('library', ({ data }) => !data.draft && (data.kind === 'prompt' || (data.kind === 'repo' && Boolean(data.url)))),
+]);
+const searchIndex = [
+  ...articles.map(({ id, data }) => ({ kind: 'article', title: data.title, description: data.description, keywords: data.tags.join(' '), href: `/blog/${id}` })),
+  ...library.map(({ id, data }) => ({
+    kind: data.kind, title: data.title, description: data.description, keywords: data.repo ?? '',
+    href: data.kind === 'prompt' ? `/prompts#${editorialSlug(data.title)}` : `/repos#repo-${id}`,
+  })),
+];
 const picks = [
   ['Ponerme al día', 'Empieza por la noticia destacada y su contexto, sin recorrer todo el archivo.', '/extra', 'Ver la última noticia'],
   ['Resolver una tarea', 'Encuentra un punto de partida para clasificar consultas, extraer datos o revisar código.', '/prompts', 'Explorar prompts'],
@@ -15,8 +28,17 @@ const picks = [
     <div class="editor-caption">
       <span class="editor-kicker">// DESDE LA REDACCIÓN</span>
       <h2 id="editor-mascot-title">El Editor</h2>
-      <p>Soy tu guía en IAPO. ¿Qué quieres hacer hoy?</p>
-      <div class="editor-guidance" aria-label="Recomendaciones de El Editor">
+      <p>Cuéntame qué necesitas y buscaré artículos, prompts y repositorios de IAPO.</p>
+      <form class="editor-search" data-editor-search data-index={JSON.stringify(searchIndex)} hidden>
+        <label for="editor-query">¿En qué estás trabajando?</label>
+        <div class="editor-search-controls">
+          <input id="editor-query" type="search" required maxlength="240" placeholder="Ej.: clasificar consultas de WhatsApp" />
+          <button type="submit">Buscar en IAPO</button>
+        </div>
+        <p class="editor-search-message" data-editor-search-status role="status"></p>
+        <ol class="editor-search-results" data-editor-search-results aria-label="Recomendaciones de El Editor"></ol>
+      </form>
+      <div class="editor-guidance" data-editor-fallback aria-label="Explorar el sitio">
         {picks.map(([goal, reason, href, label]) => (
           <details name="editor-guidance">
             <summary>{goal}</summary>
@@ -46,6 +68,7 @@ const picks = [
 
 <script>
   import { watchEditorialViewport } from '../scripts/editorial-viewport.js';
+  import { searchEditorial } from '../scripts/editorial-search.js';
 
   class EditorVoxel extends HTMLElement {
     connectedCallback() {
@@ -59,6 +82,34 @@ const picks = [
       const motion = matchMedia('(prefers-reduced-motion: reduce)');
       const events = new AbortController();
       const options = { signal: events.signal };
+      const form = this.querySelector<HTMLFormElement>('[data-editor-search]')!;
+      const query = this.querySelector<HTMLInputElement>('#editor-query')!;
+      const results = this.querySelector<HTMLOListElement>('[data-editor-search-results]')!;
+      const searchStatus = this.querySelector<HTMLElement>('[data-editor-search-status]')!;
+      const fallback = this.querySelector<HTMLElement>('[data-editor-fallback]')!;
+      const searchable = JSON.parse(form.dataset.index || '[]');
+      const labels = { article: 'Artículo', prompt: 'Prompt', repo: 'Repositorio' };
+      form.addEventListener('submit', event => {
+        event.preventDefault();
+        const matches = searchEditorial(searchable, query.value);
+        results.replaceChildren(...matches.map(item => {
+          const row = document.createElement('li');
+          const category = document.createElement('small');
+          const link = document.createElement('a');
+          const summary = document.createElement('p');
+          category.textContent = labels[item.kind as keyof typeof labels];
+          link.href = item.href;
+          link.textContent = item.title;
+          summary.textContent = item.description;
+          row.append(category, link, summary);
+          return row;
+        }));
+        searchStatus.textContent = matches.length
+          ? `${matches.length} ${matches.length === 1 ? 'recurso recomendado' : 'recursos recomendados'}.`
+          : 'No encontré contenido relacionado. Prueba con un tema o una herramienta, como n8n, WhatsApp o salud.';
+      }, options);
+      form.hidden = false;
+      fallback.hidden = true;
       let attempt = 0;
       let viewer: ReturnType<typeof import('../scripts/editor-viewer.js').mountEditor> | undefined;
       const saveData = Boolean((navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData);
@@ -149,6 +200,19 @@ const picks = [
 
   h2 { margin: 6px 0; font-size: clamp(2rem, 5vw, 3rem); }
   .editor-caption > p { margin: 8px 0 14px; }
+  .editor-search { margin-bottom: 16px; }
+  .editor-search label { display: block; margin-bottom: 6px; font-weight: 650; }
+  .editor-search-controls { display: flex; flex-wrap: wrap; gap: 6px; }
+  .editor-search input { flex: 1 1 195px; min-width: 0; padding: 8px; min-height: 44px; font: inherit; border: 1px solid var(--ink); background: var(--paper); color: var(--ink); }
+  .editor-search button[type=submit] { background: var(--core); color: white; }
+  .editor-search-message { margin: 8px 0 0; font-size: .85rem; }
+  .editor-search-message:empty, .editor-search-results:empty { display: none; }
+  .editor-search-results { margin: 8px 0 0; padding-left: 1.2rem; }
+  .editor-search-results li { padding: 6px 0; overflow-wrap: anywhere; border-bottom: 1px solid var(--ink-faint); }
+  .editor-search-results small { display: block; font-family: var(--font-mono); color: var(--ink-faint); }
+  .editor-search-results a { font-weight: 650; text-decoration: underline; }
+  .editor-search-results p { margin: 2px 0 0; font-size: .85rem; }
+  .editor-search input:focus-visible, .editor-search-results a:focus-visible { outline: 2px solid var(--core); outline-offset: 2px; }
   .editor-guidance { display: grid; gap: 5px; margin: 0 0 14px; }
   .editor-guidance details { padding: 0 10px; border-left: 2px solid var(--core); background: var(--paper); }
   .editor-guidance summary { padding: 10px 0; font-weight: 650; cursor: pointer; }

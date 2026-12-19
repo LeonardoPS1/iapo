@@ -1,13 +1,12 @@
 ---
 import Base from '../layouts/Base.astro';
 import { getCollection } from 'astro:content';
+import { editorialSlug as slug } from '../scripts/editorial-search.js';
 
 const allPrompts = await getCollection('library', ({ data }) => data.kind === 'prompt' && !data.draft);
 const prompts = allPrompts.sort((a, b) => a.data.order - b.data.order);
 
 const pilarLabel: Record<string, string> = { salud: 'IA en salud', automatizacion: 'Automatización', 'ia-general': 'IA general' };
-
-const slug = (value: string) => value.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 
 const promptText = (entry: (typeof prompts)[number]) => {
   const body = entry.body?.trim() ?? '';
