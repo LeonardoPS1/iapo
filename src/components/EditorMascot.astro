@@ -2,6 +2,12 @@
 import { editorBlocks } from '../scripts/editor-voxel.js';
 
 const blocks = editorBlocks().sort((a, b) => (a.z + a.depth) - (b.z + b.depth));
+const picks = [
+  ['Ponerme al día', 'Empieza por la noticia destacada y su contexto, sin recorrer todo el archivo.', '/extra', 'Ver la última noticia'],
+  ['Resolver una tarea', 'Encuentra un punto de partida para clasificar consultas, extraer datos o revisar código.', '/prompts', 'Explorar prompts'],
+  ['Probar un flujo', 'Ensaya una automatización con datos ficticios, sin conectar tus sistemas.', '/lab', 'Abrir el Laboratorio'],
+  ['Elegir una herramienta', 'Compara repositorios y revisa de dónde vienen los datos de cada edición.', '/rankings', 'Explorar rankings'],
+];
 ---
 
 <section class="editor-mascot" data-editor-mascot aria-labelledby="editor-mascot-title">
@@ -9,7 +15,16 @@ const blocks = editorBlocks().sort((a, b) => (a.z + a.depth) - (b.z + b.depth));
     <div class="editor-caption">
       <span class="editor-kicker">// DESDE LA REDACCIÓN</span>
       <h2 id="editor-mascot-title">El Editor</h2>
-      <p>La mascota de IAPO, hecha de capas de papel, tinta y píxeles. Siempre lleva su lápiz rojo para la próxima edición.</p>
+      <p>Soy tu guía en IAPO. ¿Qué quieres hacer hoy?</p>
+      <div class="editor-guidance" aria-label="Recomendaciones de El Editor">
+        {picks.map(([goal, reason, href, label]) => (
+          <details name="editor-guidance">
+            <summary>{goal}</summary>
+            <p>{reason}</p>
+            <a href={href}>{label} →</a>
+          </details>
+        ))}
+      </div>
       <div class="editor-open">
         <button type="button" data-editor-open hidden>Ver en 3D</button>
       </div>
@@ -21,7 +36,7 @@ const blocks = editorBlocks().sort((a, b) => (a.z + a.depth) - (b.z + b.depth));
       <p class="editor-status" data-editor-status role="status"></p>
     </div>
     <div class="editor-stage" data-editor-stage>
-      <svg data-editor-poster viewBox="-3 -2 29 32" role="img" aria-label="Periódico pixelado con ojos negros, líneas verdes y un lápiz rojo">
+      <svg data-editor-poster viewBox="-3 -2 29 32" role="img" aria-label="Periódico pixelado con lentes, líneas verdes y un lápiz rojo">
         {blocks.map(({ x, y, width, height, color }) =>
           <rect x={x} y={28 - y - height} width={width} height={height} fill={color} />)}
       </svg>
@@ -30,6 +45,8 @@ const blocks = editorBlocks().sort((a, b) => (a.z + a.depth) - (b.z + b.depth));
 </section>
 
 <script>
+  import { watchEditorialViewport } from '../scripts/editorial-viewport.js';
+
   class EditorVoxel extends HTMLElement {
     connectedCallback() {
       if (this.cleanup) return;
@@ -44,7 +61,9 @@ const blocks = editorBlocks().sort((a, b) => (a.z + a.depth) - (b.z + b.depth));
       const options = { signal: events.signal };
       let attempt = 0;
       let viewer: ReturnType<typeof import('../scripts/editor-viewer.js').mountEditor> | undefined;
-      let unavailable = !('WebGL2RenderingContext' in window) || !('ResizeObserver' in window);
+      const saveData = Boolean((navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData);
+      let unavailable = saveData || !('WebGL2RenderingContext' in window) || !('ResizeObserver' in window);
+      let optedOut = false;
 
       function reset(message = '', returnFocus = false) {
         attempt++;
@@ -60,12 +79,13 @@ const blocks = editorBlocks().sort((a, b) => (a.z + a.depth) - (b.z + b.depth));
 
       reset();
       motion.addEventListener('change', () => reset(motion.matches ? 'Vista fija con movimiento reducido.' : ''), options);
-      close.addEventListener('click', () => reset('', true), options);
+      close.addEventListener('click', () => { optedOut = true; reset('', true); }, options);
       for (const button of actions.querySelectorAll<HTMLButtonElement>('[data-editor-turn]')) {
         button.addEventListener('click', () => viewer?.turn(Number(button.dataset.editorTurn)), options);
       }
 
-      open.addEventListener('click', async () => {
+      const start = async (manual = false) => {
+        if (motion.matches || unavailable || viewer || open.disabled || (!manual && optedOut)) return;
         const request = ++attempt;
         open.disabled = true;
         status.textContent = 'Cargando el modelo…';
@@ -80,13 +100,15 @@ const blocks = editorBlocks().sort((a, b) => (a.z + a.depth) - (b.z + b.depth));
           actions.hidden = false;
           root.setAttribute('data-active', '');
           status.textContent = 'Modelo activo. Usa los controles para girarlo.';
-          actions.querySelector<HTMLButtonElement>('button')?.focus({ preventScroll: true });
+          if (manual) actions.querySelector<HTMLButtonElement>('button')?.focus({ preventScroll: true });
         } catch {
           if (request !== attempt) return;
           unavailable = true;
           reset('No fue posible abrir la vista 3D. Se mantiene la ilustración.');
         }
-      }, options);
+      };
+      open.addEventListener('click', () => start(true), options);
+      if (!motion.matches && !unavailable) watchEditorialViewport(stage, events.signal, () => start());
 
       this.cleanup = () => {
         events.abort();
@@ -127,6 +149,12 @@ const blocks = editorBlocks().sort((a, b) => (a.z + a.depth) - (b.z + b.depth));
 
   h2 { margin: 6px 0; font-size: clamp(2rem, 5vw, 3rem); }
   .editor-caption > p { margin: 8px 0 14px; }
+  .editor-guidance { display: grid; gap: 5px; margin: 0 0 14px; }
+  .editor-guidance details { padding: 0 10px; border-left: 2px solid var(--core); background: var(--paper); }
+  .editor-guidance summary { padding: 10px 0; font-weight: 650; cursor: pointer; }
+  .editor-guidance p { margin: 0 0 5px; font-size: .88rem; }
+  .editor-guidance a { display: inline-block; margin-bottom: 10px; color: var(--core); text-decoration: underline; }
+  .editor-guidance summary:focus-visible, .editor-guidance a:focus-visible { outline: 2px solid var(--core); outline-offset: 3px; }
   .editor-actions { display: flex; flex-wrap: wrap; gap: 6px; }
   [hidden] { display: none !important; }
 

@@ -15,7 +15,7 @@ const { edition, date, featureTitle, featureHref, rankingTitle, rankingHref } = 
   <div class="scene-copy">
     <span class="eyebrow mono" data-scene-edition>// PAPEL EN MOVIMIENTO · EDICIÓN Nº{edition}</span>
     <h2 id="scene-title">Una edición que se despliega.</h2>
-    <p>La portada conserva su lectura impresa. Puedes activar la hoja interactiva: acompaña el desplazamiento y se abre alrededor de su pliegue.</p>
+    <p>La edición se abre a medida que avanzas. Los titulares están disponibles también en la vista impresa.</p>
     <div class="scene-stories">
       <a class="scene-story" href={featureHref}>
         <span class="scene-story-kicker mono">PORTADA</span>
@@ -48,12 +48,15 @@ const { edition, date, featureTitle, featureHref, rankingTitle, rankingHref } = 
 
 <script>
   import { canActivateEditorialScene } from '../scripts/editorial-scene-motion.js';
+  import { watchEditorialViewport } from '../scripts/editorial-viewport.js';
 
   let disposeScene = null;
   let loadToken = 0;
+  let sceneEvents: AbortController | undefined;
 
   function disposeActiveScene() {
     loadToken++;
+    sceneEvents?.abort();
     disposeScene?.();
     disposeScene = null;
     document.querySelectorAll('[data-editorial-scene]').forEach((root) => {
@@ -75,24 +78,33 @@ const { edition, date, featureTitle, featureHref, rankingTitle, rankingHref } = 
     if (!controls || !button || !status || !stage) return;
 
     const saveData = Boolean((navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData);
-    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
     const webgl2 = typeof window.WebGL2RenderingContext !== 'undefined';
-    if (!canActivateEditorialScene({ userRequested: true, webgl2, reducedMotion, saveData })) {
-      status.textContent = reducedMotion
-        ? 'La animación está desactivada por tu preferencia de movimiento reducido.'
-        : saveData ? 'La hoja impresa se mantiene para ahorrar datos.' : 'WebGL 2 no está disponible; la vista impresa sigue completa.';
-      return;
+    const capable = () => canActivateEditorialScene({ userRequested: true, webgl2, reducedMotion: motion.matches, saveData });
+    sceneEvents = new AbortController();
+    const { signal } = sceneEvents;
+    let optedOut = false;
+    let failed = false;
+
+    function showPrint(message = 'Vista impresa.') {
+      ++loadToken;
+      disposeScene?.();
+      disposeScene = null;
+      root.removeAttribute('data-scene-active');
+      button.textContent = 'Activar hoja 3D';
+      button.disabled = false;
+      controls.hidden = failed || !capable();
+      status.textContent = message;
     }
 
-    controls.hidden = false;
-    button.addEventListener('click', async () => {
-      if (!canActivateEditorialScene({ userRequested: true, webgl2, reducedMotion, saveData }) || button.disabled) return;
+    async function start() {
+      if (!capable() || failed || button.disabled || disposeScene) return;
       const token = ++loadToken;
       button.disabled = true;
       status.textContent = 'Preparando la hoja…';
       try {
         const { mountEditorialScene } = await import('../scripts/editorial-scene.js');
-        if (token !== loadToken || !root.isConnected) return;
+        if (token !== loadToken || signal.aborted || !root.isConnected || !capable()) return;
         disposeScene = mountEditorialScene({
           host: stage,
           edition: Number(root.dataset.edition || 1),
@@ -101,25 +113,38 @@ const { edition, date, featureTitle, featureHref, rankingTitle, rankingHref } = 
           featureTitle: root.dataset.featureTitle || '',
           rankingTitle: root.dataset.rankingTitle || '',
           onUnavailable: (message) => {
-            root.removeAttribute('data-scene-active');
-            status.textContent = message;
-            button.disabled = true;
+            failed = true;
+            showPrint(message);
           },
         });
         root.setAttribute('data-scene-active', 'true');
+        button.textContent = 'Volver a la vista impresa';
+        button.disabled = false;
         status.textContent = 'Hoja activa. La página se despliega al avanzar por el contenido.';
       } catch {
-        root.removeAttribute('data-scene-active');
-        status.textContent = 'No se pudo iniciar WebGL. La portada impresa sigue disponible.';
-        button.disabled = true;
+        failed = true;
+        showPrint('No se pudo iniciar WebGL. La portada impresa sigue disponible.');
       }
-    });
+    }
+    showPrint();
+    button.addEventListener('click', () => {
+      if (disposeScene) {
+        optedOut = true;
+        showPrint();
+      } else start();
+    }, { signal });
+    motion.addEventListener('change', () => {
+      showPrint();
+      if (capable() && !optedOut) watchEditorialViewport(stage, signal, start);
+    }, { signal });
+    if (capable()) watchEditorialViewport(stage, signal, () => { if (!optedOut) start(); });
   }
 
   bootEditorialScene();
   document.addEventListener('astro:page-load', bootEditorialScene);
   document.addEventListener('astro:before-swap', disposeActiveScene);
   window.addEventListener('pagehide', disposeActiveScene);
+  window.addEventListener('pageshow', bootEditorialScene);
 </script>
 
 <style>

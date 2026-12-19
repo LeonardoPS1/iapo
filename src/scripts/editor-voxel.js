@@ -34,6 +34,13 @@ export function editorBlocks() {
     box('leg', ink, x + 1, 2, -.5, 2, 4, 2.3);
     box('heel', ink, x, 1, -.5, 4, 2, 3.3);
   }
+  for (const x of [3.5, 11.5]) {
+    box('glasses', ink, x, 14, 2.72, 5, .65, .28);
+    box('glasses', ink, x, 18.45, 2.72, 5, .65, .28);
+    box('glasses', ink, x, 14.65, 2.72, .65, 3.8, .28);
+    box('glasses', ink, x + 4.35, 14.65, 2.72, .65, 3.8, .28);
+  }
+  box('glasses', ink, 8.5, 16.3, 2.72, 3, .65, .28);
   for (let row = 0; row < 3; row++) {
     box('print', teal, 4, 12 - row * 1.6, 2.6, 13 - row * 1.6, .85, .09);
   }
