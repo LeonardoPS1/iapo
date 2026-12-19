@@ -25,18 +25,20 @@ const picks = [
 ];
 ---
 
-<section class="editor-mascot" data-editor-mascot aria-label="Asistente editorial">
-  <editor-assistant>
+<section class:list={['editor-mascot', Astro.url.pathname === '/' && 'editor-mascot-home']} data-editor-mascot aria-label="Asistente editorial">
+  <editor-assistant data-editor-track>
     <details class="editor-companion" data-editor-companion>
-      <summary data-editor-launcher>
+      <summary data-editor-launcher aria-label="Abrir El Editor">
         <svg data-editor-poster viewBox="-3 -2 29 32" aria-hidden="true">
         {blocks.map(({ x, y, width, height, color }) =>
           <rect x={x} y={28 - y - height} width={width} height={height} fill={color} />)}
       </svg>
-        <span>El Editor</span>
       </summary>
       <div class="editor-caption" aria-labelledby="editor-mascot-title">
-      <span class="editor-kicker">// DESDE LA REDACCIÓN</span>
+      <div class="editor-panel-header">
+        <span class="editor-kicker">// DESDE LA REDACCIÓN</span>
+        <button type="button" data-editor-close hidden>Cerrar panel</button>
+      </div>
       <h2 id="editor-mascot-title">El Editor</h2>
       <p>Cuéntame qué necesitas y buscaré artículos, prompts y repositorios de IAPO.</p>
       {recommendation && (
@@ -65,7 +67,7 @@ const picks = [
       </div>
       </div>
     </details>
-    {recommendation && <a class="editor-preview" href={recommendation.href}>Sugerencia: {recommendation.title}</a>}
+    {recommendation && <a class="editor-preview" data-editor-bubble href={recommendation.href}><span>{labels[recommendation.kind]} recomendado</span>{recommendation.title} →</a>}
   </editor-assistant>
 </section>
 
@@ -79,11 +81,27 @@ const picks = [
       const options = { signal: events.signal };
       const companion = this.querySelector<HTMLDetailsElement>('[data-editor-companion]')!;
       const launcher = this.querySelector<HTMLElement>('[data-editor-launcher]')!;
+      const closeButton = this.querySelector<HTMLButtonElement>('[data-editor-close]')!;
+      const closePanel = () => {
+        companion.open = false;
+        launcher.focus();
+      };
+      closeButton.addEventListener('click', closePanel, options);
+      closeButton.hidden = false;
+      let observer: IntersectionObserver | undefined;
+      if ('IntersectionObserver' in window && window.matchMedia('(prefers-reduced-motion: no-preference)').matches) {
+        observer = new IntersectionObserver(entries => {
+          if (entries.some(entry => entry.isIntersecting)) {
+            this.setAttribute('data-editor-in-view', '');
+            observer?.disconnect();
+          }
+        });
+        observer.observe(launcher);
+      }
       this.addEventListener('keydown', event => {
         if (event.key === 'Escape' && companion.open) {
           event.preventDefault();
-          companion.open = false;
-          launcher.focus();
+          closePanel();
         }
       }, options);
       const form = this.querySelector<HTMLFormElement>('[data-editor-search]')!;
@@ -114,7 +132,10 @@ const picks = [
       }, options);
       form.hidden = false;
       fallback.hidden = true;
-      this.cleanup = () => events.abort();
+      this.cleanup = () => {
+        observer?.disconnect();
+        events.abort();
+      };
     }
 
     cleanup?: () => void;
@@ -128,74 +149,116 @@ const picks = [
 
 <style>
   .editor-mascot {
-    position: fixed;
-    inset-inline-end: max(12px, env(safe-area-inset-right, 0px));
-    inset-block-end: max(12px, env(safe-area-inset-bottom, 0px));
-    z-index: 10;
+    max-width: 840px;
+    box-sizing: border-box;
+    margin: 12px auto;
+    padding-inline: 12px;
     color: var(--ink);
   }
 
-  .editor-companion > summary {
+  [data-editor-track] {
     display: flex;
     align-items: center;
-    gap: 6px;
-    width: max-content;
+    gap: 10px;
+    position: relative;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+  }
+
+  .editor-companion > summary {
+    display: grid;
+    place-items: center;
+    width: 82px;
+    min-height: 56px;
     margin-inline-start: auto;
-    padding: 3px 10px 3px 4px;
-    border: 1px solid var(--ink);
-    background: var(--paper-raised);
-    box-shadow: 3px 3px 0 var(--ink);
     cursor: pointer;
-    font: 600 .74rem/1 var(--font-mono);
     list-style: none;
   }
 
   .editor-companion > summary::-webkit-details-marker { display: none; }
   .editor-companion > summary:focus-visible, .editor-preview:focus-visible { outline: 2px solid var(--core); outline-offset: 3px; }
-  [data-editor-poster] { width: 40px; height: 42px; shape-rendering: crispEdges; }
+  [data-editor-poster] { width: 42px; height: 46px; shape-rendering: crispEdges; }
 
   .editor-caption {
-    position: absolute;
-    inset-inline-end: 0;
-    inset-block-end: calc(100% + 12px);
     width: min(360px, calc(100vw - 36px));
-    max-height: max(120px, calc(100dvh - 96px));
     box-sizing: border-box;
-    overflow-y: auto;
-    overscroll-behavior: contain;
     padding: 14px;
     border: 1px solid var(--ink);
     background: var(--paper-raised);
     box-shadow: 4px 4px 0 var(--ink);
   }
+  .editor-panel-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
 
   .editor-preview {
-    position: absolute;
-    inset-inline-end: calc(100% + 12px);
-    inset-block-end: 8px;
-    width: max-content;
-    max-width: 210px;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-    padding: 5px 8px;
+    position: relative;
+    display: block;
+    flex: 0 1 auto;
+    max-width: min(206px, calc(100% - 92px));
+    box-sizing: border-box;
+    overflow-wrap: anywhere;
+    padding: 7px 9px;
     background: var(--paper-raised);
-    border: 1px solid var(--ink-faint);
+    border: 1px solid var(--ink);
     color: var(--ink);
     font: .7rem/1.4 var(--font-mono);
   }
+  .editor-preview::before {
+    position: absolute;
+    inset: 14px auto auto -5px;
+    width: 7px;
+    height: 7px;
+    transform: rotate(45deg);
+    background: inherit;
+    border-left: 1px solid var(--ink);
+    border-bottom: 1px solid var(--ink);
+    content: '';
+  }
+  .editor-preview span { display: block; color: var(--core); font-weight: 700; }
 
   .editor-companion[open] + .editor-preview { display: none; }
-  @media (max-width: 700px) { .editor-preview { display: none; } }
+
+  /* The home sheet is at most 840 px wide. Keep at least 12 px between it
+     and this 230 px accessory on viewports with a 260 px gutter. */
+  @media (min-width: 1360px) {
+    .editor-mascot-home {
+      position: fixed;
+      inset-inline-end: max(12px, env(safe-area-inset-right, 0px));
+      inset-block-end: max(12px, env(safe-area-inset-bottom, 0px));
+      z-index: 10;
+      width: 230px;
+      margin: 0;
+      padding: 0;
+    }
+    .editor-mascot-home .editor-preview { max-width: 138px; }
+    .editor-mascot-home .editor-caption {
+      position: absolute;
+      inset-inline-end: 0;
+      inset-block-end: calc(100% + 12px);
+      max-height: calc(100dvh - 96px);
+      overflow-y: auto;
+      overscroll-behavior: contain;
+    }
+  }
 
   @media (prefers-reduced-motion: no-preference) {
-    [data-editor-poster] { animation: editor-idle 8s steps(1, end) 3 both; }
+    [data-editor-in-view] [data-editor-poster] { animation: editor-stroll 4.8s steps(6, end) 1 both; }
+    :global(html:has(dialog[data-extra-id][open])) [data-editor-poster] { animation-play-state: paused; }
+    .editor-companion:is([open], :focus-within) [data-editor-poster],
+    [data-editor-launcher]:hover [data-editor-poster] { animation: none; }
   }
-  @keyframes editor-idle {
-    0%, 9%, 100% { transform: translateY(0); }
-    3%, 6% { transform: translateY(-4px); }
-    5% { transform: translateY(-6px) rotate(-4deg); }
-    8% { transform: translateY(-2px); }
+  @keyframes editor-stroll {
+    0%, 9% { transform: translateX(-18px); }
+    22% { transform: translate(-8px, -4px) rotate(-6deg); }
+    34% { transform: translate(2px, -1px) rotate(4deg); }
+    48%, 62% { transform: translateX(18px); }
+    76% { transform: translate(9px, -4px) rotate(6deg); }
+    89%, 100% { transform: translateX(0); }
   }
 
   .editor-kicker {
