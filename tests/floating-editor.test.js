@@ -37,3 +37,27 @@ test('the open panel has a visible close control that uses the same focus-restor
   assert.match(component, /closeButton\.addEventListener\('click', closePanel, options\)/);
   assert.match(component, /const closePanel = \(\) => \{\s*companion.open = false;\s*launcher.focus\(\);/);
 });
+
+test('hiding the editor removes both the panel and the suggestion and leaves a way back', () => {
+  assert.match(component, /<button[^>]+data-editor-hide[^>]*>Ocultar El Editor<\/button>/);
+  assert.match(component, /<button[^>]+data-editor-restore[^>]*>Mostrar El Editor<\/button>/);
+  assert.match(component, /companion\.hidden = hidden/);
+  assert.match(component, /bubble\.hidden = hidden/);
+  assert.match(component, /restoreButton\.hidden = !hidden/);
+});
+
+test('the visibility preference is read and written without requiring working storage', () => {
+  assert.match(component, /try \{[\s\S]*?localStorage\.getItem\(visibilityKey\)[\s\S]*?\} catch/);
+  assert.match(component, /try \{[\s\S]*?localStorage\.(?:setItem|removeItem)\(visibilityKey[\s\S]*?\} catch/);
+});
+
+test('the pixel figure has a light edge specifically behind its dark feet', () => {
+  assert.match(component, /const feet = blocks\.filter\(\(\{ part \}\) => part === 'leg' \|\| part === 'heel'\)/);
+  assert.match(component, /<g class="editor-feet-edge">\s*\{feet\.map[\s\S]*?<\/g>\s*\{blocks\.map/);
+  assert.match(component, /\.editor-feet-edge\s*\{[^}]*stroke:\s*#f6e4c6/);
+});
+
+test('the discrete control remains legible on the dark home background', () => {
+  assert.match(component, /\.editor-mascot-home\s*\{[^}]*--editor-visibility-ink:\s*var\(--paper\)/);
+  assert.match(component, /\.editor-visibility:has\(button:not\(\[hidden\]\)\) button\s*\{[^}]*color:\s*var\(--editor-visibility-ink,\s*var\(--ink\)\)/);
+});

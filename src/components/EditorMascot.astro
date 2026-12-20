@@ -4,6 +4,7 @@ import { editorBlocks } from '../scripts/editor-voxel.js';
 import { editorialSlug, recommendEditorial } from '../scripts/editorial-search.js';
 
 const blocks = editorBlocks().sort((a, b) => (a.z + a.depth) - (b.z + b.depth));
+const feet = blocks.filter(({ part }) => part === 'leg' || part === 'heel');
 const [articles, library] = await Promise.all([
   getCollection('blog', ({ data }) => !data.draft),
   getCollection('library', ({ data }) => !data.draft && (data.kind === 'prompt' || (data.kind === 'repo' && Boolean(data.url)))),
@@ -30,6 +31,10 @@ const picks = [
     <details class="editor-companion" data-editor-companion>
       <summary data-editor-launcher aria-label="Abrir El Editor">
         <svg data-editor-poster viewBox="-3 -2 29 32" aria-hidden="true">
+        <g class="editor-feet-edge">
+          {feet.map(({ x, y, width, height }) =>
+            <rect x={x} y={28 - y - height} width={width} height={height} />)}
+        </g>
         {blocks.map(({ x, y, width, height, color }) =>
           <rect x={x} y={28 - y - height} width={width} height={height} fill={color} />)}
       </svg>
@@ -68,11 +73,21 @@ const picks = [
       </div>
     </details>
     {recommendation && <a class="editor-preview" data-editor-bubble href={recommendation.href}><span>{labels[recommendation.kind]} recomendado</span>{recommendation.title} →</a>}
+    <div class="editor-visibility">
+      <button type="button" data-editor-hide hidden>Ocultar El Editor</button>
+      <button type="button" data-editor-restore hidden>Mostrar El Editor</button>
+    </div>
   </editor-assistant>
 </section>
 
 <script>
   import { searchEditorial } from '../scripts/editorial-search.js';
+
+  const visibilityKey = 'iapo:editor:hidden';
+  let editorHidden = false;
+  try {
+    editorHidden = localStorage.getItem(visibilityKey) === '1';
+  } catch { /* The controls still work without storage. */ }
 
   class EditorAssistant extends HTMLElement {
     connectedCallback() {
@@ -82,6 +97,28 @@ const picks = [
       const companion = this.querySelector<HTMLDetailsElement>('[data-editor-companion]')!;
       const launcher = this.querySelector<HTMLElement>('[data-editor-launcher]')!;
       const closeButton = this.querySelector<HTMLButtonElement>('[data-editor-close]')!;
+      const bubble = this.querySelector<HTMLElement>('[data-editor-bubble]');
+      const hideButton = this.querySelector<HTMLButtonElement>('[data-editor-hide]')!;
+      const restoreButton = this.querySelector<HTMLButtonElement>('[data-editor-restore]')!;
+      const renderVisibility = (hidden: boolean) => {
+        companion.hidden = hidden;
+        if (bubble) bubble.hidden = hidden;
+        hideButton.hidden = hidden;
+        restoreButton.hidden = !hidden;
+      };
+      const setHidden = (hidden: boolean) => {
+        editorHidden = hidden;
+        try {
+          if (hidden) localStorage.setItem(visibilityKey, '1');
+          else localStorage.removeItem(visibilityKey);
+        } catch { /* Keep the preference for this document only. */ }
+        if (hidden) companion.open = false;
+        renderVisibility(hidden);
+        (hidden ? restoreButton : launcher).focus();
+      };
+      hideButton.addEventListener('click', () => setHidden(true), options);
+      restoreButton.addEventListener('click', () => setHidden(false), options);
+      renderVisibility(editorHidden);
       const closePanel = () => {
         companion.open = false;
         launcher.focus();
@@ -156,6 +193,11 @@ const picks = [
     color: var(--ink);
   }
 
+  .editor-mascot-home {
+    --editor-visibility-ink: var(--paper);
+    --editor-visibility-hover: var(--core-bright);
+  }
+
   [data-editor-track] {
     display: flex;
     align-items: center;
@@ -178,6 +220,7 @@ const picks = [
   .editor-companion > summary::-webkit-details-marker { display: none; }
   .editor-companion > summary:focus-visible, .editor-preview:focus-visible { outline: 2px solid var(--core); outline-offset: 3px; }
   [data-editor-poster] { width: 42px; height: 46px; shape-rendering: crispEdges; }
+  .editor-feet-edge { fill: none; stroke: #f6e4c6; stroke-width: 1; }
 
   .editor-caption {
     width: min(360px, calc(100vw - 36px));
@@ -220,6 +263,24 @@ const picks = [
     content: '';
   }
   .editor-preview span { display: block; color: var(--core); font-weight: 700; }
+
+  .editor-visibility:has(button:not([hidden])) {
+    flex: 1 0 100%;
+    display: flex;
+    justify-content: flex-end;
+  }
+
+  .editor-visibility:has(button:not([hidden])) button {
+    min-height: 44px;
+    padding: 4px 0 4px 12px;
+    border: 0;
+    background: transparent;
+    color: var(--editor-visibility-ink, var(--ink));
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  .editor-visibility:has(button:not([hidden])) button:hover { color: var(--editor-visibility-hover, var(--core)); }
 
   .editor-companion[open] + .editor-preview { display: none; }
 
