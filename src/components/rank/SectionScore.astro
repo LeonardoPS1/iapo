@@ -35,6 +35,11 @@ const KIND_COLOR = {
   mcp: 'var(--ia-general)',
 } as const;
 const KIND_SHORT = { repos: 'REPOS', skills: 'SKILLS', mcp: 'MCP' } as const;
+const SIGNAL = {
+  repos: 'Estrellas semanales de GitHub Trending: señal de popularidad, no usuarios activos ni adopción.',
+  skills: 'Instalaciones reportadas por skills.sh en 24 horas: no equivalen a uso sostenido.',
+  mcp: 'Conteo publicado por mcp.so. Esta edición no confirma la unidad ni si el conteo es semanal o acumulado.',
+} as const;
 
 const max = items[0]?.metricNumber || 1;
 const pct = (n: number) => Math.max(6, Math.round((n / max) * 100));
@@ -51,6 +56,7 @@ const kindColor = KIND_COLOR[kind];
         <span class="score-window mono"><span class="live-dot" aria-hidden="true"></span>{window}</span>
         <a class="score-source mono" href={source} rel="noopener">Ver fuente ↗</a>
       </div>
+      <p class="score-signal" data-ranking-signal>{SIGNAL[kind]}</p>
     </div>
     <div class="score-stamps"><Stamp kind={kind} /></div>
   </header>
@@ -72,7 +78,7 @@ const kindColor = KIND_COLOR[kind];
           <div class="score-metric"><CountMetric number={item.metricNumber} display={item.metricDisplay} /></div>
           <span class="score-bar" aria-hidden="true"><span class="score-bar-fill"></span></span>
           <p class="score-desc">{item.description}</p>
-          {item.why && <p class="score-why"><strong>Por qué importa:</strong> {item.why}</p>}
+          {item.why && <p class="score-why"><strong data-ranking-editorial>Contexto editorial:</strong> {item.why}</p>}
           <RankingHistory rankings={rankings} snapshotDate={snapshotDate} kind={kind} item={item} />
         </div>
       </li>
@@ -81,6 +87,7 @@ const kindColor = KIND_COLOR[kind];
 </section>
 
 <style>
+  .score-signal { margin: 8px 0 0; color: var(--ink-dim); font-size: .9rem; line-height: 1.5; }
   .score {
     position: relative;
     padding: 12px 0 8px;

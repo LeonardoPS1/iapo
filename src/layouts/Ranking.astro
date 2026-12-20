@@ -133,6 +133,12 @@ const articleSchema = {
       </div>
     </div>
 
+    <aside class="rank-evidence panel" data-ranking-evidence aria-labelledby="ranking-evidence-title">
+      <h2 id="ranking-evidence-title">Cómo leer este ranking</h2>
+      <p>Las cifras reflejan señales de cada fuente y su período de observación. No son comparables entre listas.</p>
+      <p><strong>Contexto editorial:</strong> explica por qué vale la pena mirar un recurso; no acredita pruebas ni uso real por parte de IAPO.</p>
+    </aside>
+
     {lists.map((list) => (
       <SectionScore kind={list.kind} label={list.label} window={list.window} source={list.source} items={list.items} rankings={history} snapshotDate={snapshotDate} />
     ))}
@@ -303,6 +309,9 @@ const articleSchema = {
   }
 
   .rank-divider { margin: 46px 0 10px; }
+  .rank-evidence { margin-bottom: 24px; padding: 16px 20px; border-left: 2px solid var(--core); }
+  .rank-evidence h2 { margin: 0 0 6px; font-size: 1.1rem; }
+  .rank-evidence p { margin: 6px 0 0; color: var(--ink-dim); }
 
   /* ===== Método ===== */
   .method {
