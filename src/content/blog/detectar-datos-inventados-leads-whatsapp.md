@@ -61,6 +61,8 @@ Para evitar exponer datos personales durante la experimentación, empezá con fi
 
 ## Qué sí prueba y qué no
 
+Si quieres practicar con tu propio mensaje ficticio, [abre la plantilla de WhatsApp en el Laboratorio](/lab#whatsapp-tests). Puedes editar las reglas y comparar la clasificación esperada con el resultado real. La plantilla prueba reglas locales, no ejecuta un modelo ni sustituye la evaluación de extracción de este artículo.
+
 El conjunto descubre regresiones concretas: campos inventados, claves nuevas, citas ausentes y fechas que se normalizan sin respaldo. No certifica el rendimiento general, no prueba todas las formas de inyección y no reemplaza la aprobación de la persona que atiende al lead. Para crecerlo, agregá casos sintéticos de errores tipográficos, mensajes con varios turnos y datos contradictorios; definí antes cuál sería la salida esperada y quién resolvería cada ambigüedad.
 
 La idea central es sencilla: un dato extraído no es confiable porque suene razonable. Debe cumplir el contrato y poder rastrearse a una frase que realmente aporte ese dato.
