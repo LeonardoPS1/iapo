@@ -51,10 +51,9 @@ test('the visibility preference is read and written without requiring working st
   assert.match(component, /try \{[\s\S]*?localStorage\.(?:setItem|removeItem)\(visibilityKey[\s\S]*?\} catch/);
 });
 
-test('the pixel figure has a light edge specifically behind its dark feet', () => {
-  assert.match(component, /const feet = blocks\.filter\(\(\{ part \}\) => part === 'leg' \|\| part === 'heel'\)/);
-  assert.match(component, /<g class="editor-feet-edge">\s*\{feet\.map[\s\S]*?<\/g>\s*\{blocks\.map/);
-  assert.match(component, /\.editor-feet-edge\s*\{[^}]*stroke:\s*#f6e4c6/);
+test('the editorial sprite omits the archived model feet', () => {
+  assert.match(component, /\.filter\(\(\{ part \}\) => part !== 'leg' && part !== 'heel'\)/);
+  assert.doesNotMatch(component, /editor-feet-edge/);
 });
 
 test('the discrete control remains legible on the dark home background', () => {

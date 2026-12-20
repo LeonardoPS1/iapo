@@ -3,8 +3,7 @@ import { getCollection } from 'astro:content';
 import { editorBlocks } from '../scripts/editor-voxel.js';
 import { editorialSlug, recommendEditorial } from '../scripts/editorial-search.js';
 
-const blocks = editorBlocks().sort((a, b) => (a.z + a.depth) - (b.z + b.depth));
-const feet = blocks.filter(({ part }) => part === 'leg' || part === 'heel');
+const blocks = editorBlocks().filter(({ part }) => part !== 'leg' && part !== 'heel').sort((a, b) => (a.z + a.depth) - (b.z + b.depth));
 const [articles, library] = await Promise.all([
   getCollection('blog', ({ data }) => !data.draft),
   getCollection('library', ({ data }) => !data.draft && (data.kind === 'prompt' || (data.kind === 'repo' && Boolean(data.url)))),
@@ -31,10 +30,6 @@ const picks = [
     <details class="editor-companion" data-editor-companion>
       <summary data-editor-launcher aria-label="Abrir El Editor">
         <svg data-editor-poster viewBox="-3 -2 29 32" aria-hidden="true">
-        <g class="editor-feet-edge">
-          {feet.map(({ x, y, width, height }) =>
-            <rect x={x} y={28 - y - height} width={width} height={height} />)}
-        </g>
         {blocks.map(({ x, y, width, height, color }) =>
           <rect x={x} y={28 - y - height} width={width} height={height} fill={color} />)}
       </svg>
@@ -220,7 +215,6 @@ const picks = [
   .editor-companion > summary::-webkit-details-marker { display: none; }
   .editor-companion > summary:focus-visible, .editor-preview:focus-visible { outline: 2px solid var(--core); outline-offset: 3px; }
   [data-editor-poster] { width: 42px; height: 46px; shape-rendering: crispEdges; }
-  .editor-feet-edge { fill: none; stroke: #f6e4c6; stroke-width: 1; }
 
   .editor-caption {
     width: min(360px, calc(100vw - 36px));
