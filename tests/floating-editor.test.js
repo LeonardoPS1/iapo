@@ -18,7 +18,7 @@ test('the desktop companion walks in its own reserved lane and only with motion 
 });
 
 test('the proactive bubble has a direct contextual link outside the closed disclosure on mobile too', () => {
-  assert.match(component, /<\/details>\s*\{recommendation && <a[^>]*data-editor-bubble[^>]*href=\{recommendation.href\}/);
+  assert.match(component, /<\/details>\s*\{practiceHref[\s\S]*?: recommendation && <a[^>]*data-editor-bubble[^>]*href=\{recommendation.href\}/);
   assert.doesNotMatch(component, /max-width:\s*700px[^\n]*editor-preview[^\n]*display:\s*none/);
 });
 

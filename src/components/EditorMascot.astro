@@ -1,7 +1,7 @@
 ---
 import { getCollection } from 'astro:content';
 import { editorBlocks } from '../scripts/editor-voxel.js';
-import { editorialSlug, recommendEditorial } from '../scripts/editorial-search.js';
+import { editorialSlug, recommendEditorial, recommendEditorialPractice } from '../scripts/editorial-search.js';
 
 const blocks = editorBlocks().filter(({ part }) => part !== 'leg' && part !== 'heel').sort((a, b) => (a.z + a.depth) - (b.z + b.depth));
 const [articles, library] = await Promise.all([
@@ -16,6 +16,7 @@ const searchIndex = [
   })),
 ];
 const recommendation = recommendEditorial(searchIndex, Astro.url.pathname);
+const practiceHref = recommendEditorialPractice(articles, Astro.url.pathname);
 const labels = { article: 'Artículo', prompt: 'Prompt', repo: 'Repositorio' };
 const picks = [
   ['Ponerme al día', 'Empieza por la noticia destacada y su contexto, sin recorrer todo el archivo.', '/extra', 'Ver la última noticia'],
@@ -41,7 +42,14 @@ const picks = [
       </div>
       <h2 id="editor-mascot-title">El Editor</h2>
       <p>Cuéntame qué necesitas y buscaré artículos, prompts y repositorios de IAPO.</p>
-      {recommendation && (
+      {practiceHref && (
+        <aside class="editor-recommendation" data-editor-recommendation aria-label="Práctica sugerida por El Editor">
+          <strong class="editor-kicker">EN EL LABORATORIO</strong>
+          <p>Prueba tus reglas de clasificación de WhatsApp con un mensaje ficticio.</p>
+          <a href={practiceHref} data-editor-lab-action>Probar este caso →</a>
+        </aside>
+      )}
+      {!practiceHref && recommendation && (
         <aside class="editor-recommendation" data-editor-recommendation aria-label="Sugerencia de El Editor">
           <strong class="editor-kicker">{Astro.url.pathname.startsWith('/blog/') ? 'PARA SEGUIR LEYENDO' : 'SUGERENCIA DE LA REDACCIÓN'} · {labels[recommendation.kind]}</strong>
           <a href={recommendation.href}>{recommendation.title} →</a>
@@ -67,7 +75,9 @@ const picks = [
       </div>
       </div>
     </details>
-    {recommendation && <a class="editor-preview" data-editor-bubble href={recommendation.href}><span>{labels[recommendation.kind]} recomendado</span>{recommendation.title} →</a>}
+    {practiceHref
+      ? <a class="editor-preview" data-editor-bubble data-editor-lab-action href={practiceHref}><span>Práctica de WhatsApp</span>Probar este caso →</a>
+      : recommendation && <a class="editor-preview" data-editor-bubble href={recommendation.href}><span>{labels[recommendation.kind]} recomendado</span>{recommendation.title} →</a>}
     <div class="editor-visibility">
       <button type="button" data-editor-hide hidden>Ocultar El Editor</button>
       <button type="button" data-editor-restore hidden>Mostrar El Editor</button>

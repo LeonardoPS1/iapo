@@ -35,6 +35,19 @@ export function searchEditorial(index, query) {
 
 const cleanPath = value => value.replace(/\/+$/, '') || '/';
 
+const practices = new Map([
+  ['detectar-datos-inventados-leads-whatsapp', '/lab/#whatsapp-tests'],
+]);
+
+export function recommendEditorialPractice(articles, pathname) {
+  const path = cleanPath(pathname);
+  const article = articles.find(({ id }) => path === `/blog/${id}`);
+  const href = practices.get(article?.id);
+  if (!href) return null;
+  const references = Array.from(article.body?.matchAll(/\]\((\/lab\/?#[a-z0-9-]+)\)/g) ?? [], match => match[1].replace('/lab#', '/lab/#'));
+  return references.includes(href) ? href : null;
+}
+
 export function recommendEditorial(index, pathname) {
   const path = cleanPath(pathname);
   if (path.startsWith('/blog/')) {
