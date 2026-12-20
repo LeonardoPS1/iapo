@@ -2,6 +2,7 @@
 import Base from '../layouts/Base.astro';
 import { getCollection } from 'astro:content';
 import { editorialSlug as slug } from '../scripts/editorial-search.js';
+import { promptVariables } from '../scripts/prompt-copy.js';
 
 const allPrompts = await getCollection('library', ({ data }) => data.kind === 'prompt' && !data.draft);
 const prompts = allPrompts.sort((a, b) => a.data.order - b.data.order);
@@ -40,15 +41,31 @@ const collectionPage = {
   </section>
 
   <div class="prompt-list">
-    {prompts.map((p) => (
+    {prompts.map((p) => {
+      const text = promptText(p);
+      const variables = promptVariables(text);
+      return (
       <article class="prompt-card coupon" id={slug(p.data.title)} data-reveal>
         <div class="prompt-head">
           <h2>{p.data.title}<span class="prompt-typewriter-cue" aria-hidden="true">▌</span></h2>
           {p.data.pilar && <span class="tag" data-pilar={p.data.pilar}>{pilarLabel[p.data.pilar]}</span>}
         </div>
+        {variables.length > 0 && (
+          <div class="prompt-fields">
+            <p>Reemplaza estos campos:</p>
+            <ul aria-label="Campos para reemplazar">
+              {variables.map((field) => <li><code>{'{{' + field + '}}'}</code></li>)}
+            </ul>
+          </div>
+        )}
         <pre><code>{promptText(p)}</code></pre>
+        <div class="prompt-actions">
+          <button type="button" data-prompt-copy hidden>Copiar prompt<span class="sr-only">: {p.data.title}</span></button>
+          <p role="status" data-prompt-copy-status></p>
+        </div>
       </article>
-    ))}
+      );
+    })}
   </div>
 
   {prompts.length === 0 && (
@@ -57,6 +74,27 @@ const collectionPage = {
     </div>
   )}
 </Base>
+
+<script>
+  import { copyPrompt } from '../scripts/prompt-copy.js';
+
+  function enablePromptCopy() {
+    for (const button of document.querySelectorAll<HTMLButtonElement>('[data-prompt-copy][hidden]')) {
+      const card = button.closest('article');
+      const code = card?.querySelector<HTMLElement>('pre > code');
+      const status = card?.querySelector<HTMLElement>('[data-prompt-copy-status]');
+      if (!code || !status) continue;
+      button.addEventListener('click', async () => {
+        const copied = await copyPrompt(code.textContent ?? '', navigator.clipboard);
+        status.textContent = copied ? 'Prompt copiado.' : 'No se pudo copiar. Selecciona el texto del prompt y cópialo manualmente.';
+      });
+      button.hidden = false;
+    }
+  }
+
+  enablePromptCopy();
+  document.addEventListener('astro:page-load', enablePromptCopy);
+</script>
 
 <style>
   .page-head { padding: 40px 0 10px; }
@@ -79,6 +117,16 @@ const collectionPage = {
   }
   @keyframes typewriter-caret { 50% { opacity: 0; } }
   pre { white-space: pre-wrap; overflow-wrap: anywhere; margin: 0; }
+  .prompt-fields { margin-bottom: 14px; }
+  .prompt-fields p { margin: 0 0 6px; color: var(--ink-dim); font-size: .9rem; }
+  .prompt-fields ul { display: flex; flex-wrap: wrap; gap: 6px; padding: 0; margin: 0; list-style: none; }
+  .prompt-fields code { display: block; padding: 3px 6px; background: var(--paper); border: 1px solid var(--rule-strong); overflow-wrap: anywhere; }
+  .prompt-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+  .prompt-actions:has(button:not([hidden])) { margin-top: 14px; }
+  .prompt-actions button { min-height: 44px; padding: 6px 12px; background: var(--core); color: white; border: 0; font: inherit; cursor: pointer; }
+  .prompt-actions button:focus-visible { outline: 2px solid var(--core); outline-offset: 3px; }
+  .prompt-actions p { margin: 0; color: var(--ink-dim); font-size: .9rem; }
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   .soon { max-width: 780px; margin: 34px 0 70px; padding: 40px 32px; text-align: center; }
   .soon p { color: var(--ink-faint); margin: 0; }
   @media (prefers-reduced-motion: reduce) {
