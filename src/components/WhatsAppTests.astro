@@ -1,3 +1,6 @@
+---
+import WhatsAppBatch from './WhatsAppBatch.astro';
+---
 <section class="whatsapp-tests panel" id="whatsapp-tests" aria-labelledby="whatsapp-tests-heading">
   <span class="mono eyebrow">// CREA TU PRUEBA · DATOS SINTÉTICOS</span>
   <h2 id="whatsapp-tests-heading">Prueba tus reglas de WhatsApp</h2>
@@ -23,11 +26,13 @@
     </select>
     <div class="case-actions">
       <button type="submit">Ejecutar prueba</button>
+      <button type="button" data-whatsapp-add>Agregar al banco</button>
       <button type="button" data-whatsapp-new>Nuevo caso</button>
       <button type="reset">Restablecer plantilla</button>
     </div>
     <div data-whatsapp-result role="status" aria-atomic="true"></div>
   </form>
+  <WhatsAppBatch />
 </section>
 
 <script>

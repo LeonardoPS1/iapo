@@ -1,0 +1,123 @@
+<whatsapp-batch hidden data-whatsapp-batch>
+  <h3>Banco de casos · comparación A/B</h3>
+  <p>Agrega hasta 30 casos ficticios desde la plantilla. A utiliza sus reglas actuales; escribe otras reglas para B. El banco vive en esta página, salvo que exportes un archivo.</p>
+  <label>Consulta de precio en B <input data-rule="price" value="precio, presupuesto" maxlength="240" /></label>
+  <label>Solicitud de horario en B <input data-rule="schedule" value="hora, cita" maxlength="240" /></label>
+  <div class="batch-actions">
+    <button type="button" data-whatsapp-compare>Comparar A/B</button>
+    <button type="button" data-whatsapp-export>Exportar JSON</button>
+    <button type="button" data-whatsapp-clear>Vaciar banco</button>
+  </div>
+  <label>Importar JSON (reemplaza el banco si es válido)
+    <input type="file" accept=".json,application/json" data-whatsapp-import />
+  </label>
+  <p data-whatsapp-bank-status role="status">0 casos en el banco.</p>
+  <div data-whatsapp-batch-results aria-label="Resultados por caso"></div>
+</whatsapp-batch>
+
+<script>
+  import { compareBatch, parseBatch, MAX_BYTES, MAX_CASES } from '../scripts/whatsapp-batch.js';
+
+  const labels = { price: 'Consulta de precio', schedule: 'Solicitud de horario', review: 'Revisión humana' };
+  type Outcome = keyof typeof labels;
+  type Case = { message: string; expected: Outcome };
+
+  class WhatsAppBatch extends HTMLElement {
+    connectedCallback() {
+      if (this.dataset.bound) return;
+      const form = this.parentElement?.querySelector<HTMLFormElement>('[data-whatsapp-form]');
+      if (!form) return;
+      this.dataset.bound = 'true';
+      this.hidden = false;
+      const status = this.querySelector<HTMLElement>('[data-whatsapp-bank-status]')!;
+      const output = this.querySelector<HTMLElement>('[data-whatsapp-batch-results]')!;
+      const aPrice = form.querySelector<HTMLInputElement>('#whatsapp-price-rule')!;
+      const aSchedule = form.querySelector<HTMLInputElement>('#whatsapp-schedule-rule')!;
+      const bPrice = this.querySelector<HTMLInputElement>('[data-rule="price"]')!;
+      const bSchedule = this.querySelector<HTMLInputElement>('[data-rule="schedule"]')!;
+      const message = form.querySelector<HTMLTextAreaElement>('#whatsapp-message')!;
+      const expected = form.querySelector<HTMLSelectElement>('#whatsapp-expected')!;
+      const file = this.querySelector<HTMLInputElement>('[data-whatsapp-import]')!;
+      let cases: Case[] = [];
+      const snapshot = () => ({
+        version: 1, cases,
+        a: { price: aPrice.value, schedule: aSchedule.value },
+        b: { price: bPrice.value, schedule: bSchedule.value },
+      });
+      const count = (prefix = '') => {
+        output.replaceChildren();
+        status.textContent = prefix + cases.length + ' casos en el banco.';
+      };
+
+      form.querySelector('[data-whatsapp-add]')!.addEventListener('click', () => {
+        if (!message.reportValidity()) return;
+        if (!message.value.trim()) { status.textContent = 'Escribe un mensaje ficticio.'; return; }
+        if (cases.length >= MAX_CASES) { status.textContent = 'El banco admite hasta 30 casos.'; return; }
+        cases.push({ message: message.value.trim(), expected: expected.value as Outcome });
+        count('Caso agregado. ');
+      });
+      this.querySelector('[data-whatsapp-clear]')!.addEventListener('click', () => {
+        cases = [];
+        count('Banco vacío. ');
+      });
+      this.querySelector('[data-whatsapp-compare]')!.addEventListener('click', () => {
+        if (!cases.length) { count('Agrega al menos un caso. '); return; }
+        const result = compareBatch(snapshot());
+        const list = document.createElement('ol');
+        for (const row of result.rows) {
+          const item = document.createElement('li');
+          const text = document.createElement('strong');
+          const details = document.createElement('p');
+          text.textContent = row.message;
+          const format = (actual: Outcome) => labels[actual] + (actual === row.expected ? ' (coincide)' : ' (no coincide)');
+          details.textContent = 'Esperado: ' + labels[row.expected as Outcome] + ' · A: ' + format(row.a as Outcome) + ' · B: ' + format(row.b as Outcome);
+          item.append(text, details);
+          list.append(item);
+        }
+        status.textContent = 'Coincidencias exactas: A ' + result.a + '/' + cases.length + ' · B ' + result.b + '/' + cases.length + '.';
+        output.replaceChildren(list);
+      });
+      this.querySelector('[data-whatsapp-export]')!.addEventListener('click', () => {
+        const url = URL.createObjectURL(new Blob([JSON.stringify(snapshot(), null, 2)], { type: 'application/json' }));
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = 'iapo-casos-whatsapp.json';
+        link.click();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      });
+      file.addEventListener('change', async () => {
+        const source = file.files?.[0];
+        file.value = '';
+        if (!source) return;
+        file.disabled = true;
+        try {
+          if (source.size > MAX_BYTES) throw new Error();
+          const next = parseBatch(await source.text());
+          aPrice.value = next.a.price;
+          aSchedule.value = next.a.schedule;
+          bPrice.value = next.b.price;
+          bSchedule.value = next.b.schedule;
+          cases = next.cases;
+          count('Banco importado. ');
+        } catch {
+          status.textContent = 'Archivo inválido o demasiado grande. El banco no cambió.';
+        } finally {
+          file.disabled = false;
+        }
+      });
+    }
+  }
+
+  if (!customElements.get('whatsapp-batch')) customElements.define('whatsapp-batch', WhatsAppBatch);
+</script>
+
+<style>
+  whatsapp-batch { display: grid; gap: .65rem; margin-top: 1.5rem; padding-top: 1rem; border-top: 1px solid currentColor; }
+  whatsapp-batch[hidden] { display: none; }
+  label { display: grid; gap: .25rem; }
+  input { width: 100%; min-width: 0; padding: .55rem; font: inherit; }
+  .batch-actions { display: flex; flex-wrap: wrap; gap: .5rem; }
+  button { min-height: 44px; padding: .4rem .7rem; cursor: pointer; }
+  [data-whatsapp-batch-results] { overflow-wrap: anywhere; }
+  [data-whatsapp-batch-results] :global(li) { margin-block: .65rem; }
+</style>
