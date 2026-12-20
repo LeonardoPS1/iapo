@@ -1,0 +1,87 @@
+---
+const exercises = [
+  { id: 'schedule', title: 'Agendamiento de muestra', description: 'Decide si se puede proponer un horario ficticio o si la solicitud necesita revisión.', fields: [
+    { name: 'request', label: 'Solicitud', options: { new: 'Nueva cita', change: 'Cambio de hora' } },
+    { name: 'slot', label: 'Disponibilidad ficticia', options: { available: 'Libre', busy: 'Ocupada' } },
+  ], outcomes: { propose: 'Proponer horario', review: 'Revisión humana' } },
+  { id: 'approval', title: 'Aprobación de una tarea', description: 'Simulación inspirada en Agentes IA 3D de Ederland Studio. Aprobar la entrega no publica el borrador.', fields: [
+    { name: 'checklist', label: 'Lista de verificación', options: { ready: 'Completa', missing: 'Incompleta' } },
+    { name: 'decision', label: 'Decisión humana', options: { pending: 'Pendiente', approve: 'Aprobar entrega', correct: 'Pedir correcciones' } },
+  ], outcomes: { review: 'Revisión humana', delivered: 'Entrega aprobada', correct: 'Volver a corrección' } },
+  { id: 'n8n', title: 'Rutas de un flujo n8n', description: 'Ajusta la entrada ficticia y el umbral de un flujo simulado. No se ejecuta n8n ni código externo.', fields: [
+    { name: 'signal', label: 'Señal de muestra', value: 'Consulta ficticia' },
+    { name: 'score', label: 'Puntaje (0–10)', value: '5' },
+    { name: 'threshold', label: 'Umbral (0–10)', value: '5' },
+  ], outcomes: { priority: 'Ruta prioritaria', queue: 'Cola normal', stop: 'Flujo detenido' } },
+];
+---
+<section class="practice panel" id="editable-scenarios" aria-labelledby="editable-title">
+  <header>
+    <span class="mono">// PRUEBAS EDITABLES</span>
+    <h2 id="editable-title">Pon a prueba un escenario</h2>
+    <p>Cambia las entradas y el resultado esperado. Usa solo datos ficticios: las tres pruebas se ejecutan en esta página, sin guardar ni enviar datos.</p>
+  </header>
+  <noscript>Activa JavaScript para ejecutar las pruebas.</noscript>
+  <div class="practice-grid">
+    {exercises.map(({ id, title, description, fields, outcomes }) => (
+      <form data-lab-practice={id} data-outcomes={JSON.stringify(outcomes)}>
+        <h3>{title}</h3>
+        <p>{description}</p>
+        {fields.map(field => (
+          <label>{field.label}
+            {'options' in field ? (
+              <select name={field.name}>{Object.entries(field.options ?? {}).map(([value, label]) => <option value={value}>{label}</option>)}</select>
+            ) : <input name={field.name} value={field.value} maxlength="80" inputmode={field.name === 'signal' ? 'text' : 'numeric'} />}
+          </label>
+        ))}
+        <label>Resultado esperado
+          <select name="expected">{Object.entries(outcomes).map(([value, label]) => <option value={value}>{label}</option>)}</select>
+        </label>
+        <fieldset disabled data-practice-actions>
+          <button type="submit">Ejecutar prueba</button>
+          <button type="reset">Reiniciar</button>
+        </fieldset>
+        <p class="practice-result" data-practice-result role="status">Sin ejecutar.</p>
+      </form>
+    ))}
+  </div>
+</section>
+<script>
+  import { runPractice } from '../scripts/lab-practice.js';
+
+  function bindPractices() {
+    document.querySelectorAll<HTMLFormElement>('form[data-lab-practice]').forEach(form => {
+      const actions = form.querySelector<HTMLFieldSetElement>('[data-practice-actions]');
+      const output = form.querySelector<HTMLElement>('[data-practice-result]');
+      if (!actions || !output || form.dataset.bound) return;
+      form.dataset.bound = 'true';
+      actions.disabled = false;
+      const outcomes = JSON.parse(form.dataset.outcomes ?? '{}');
+      form.addEventListener('submit', event => {
+        event.preventDefault();
+        const fields = Object.fromEntries(new FormData(form)) as Record<string,string>;
+        const actual = runPractice(form.dataset.labPractice, fields);
+        output.textContent = `${actual.value === fields.expected ? 'Coincide' : 'No coincide'}. Esperado: ${outcomes[fields.expected]}. Real: ${outcomes[actual.value]}. ${actual.reason}`;
+      });
+      const clear = () => { output.textContent = 'Sin ejecutar.'; };
+      form.addEventListener('input', clear);
+      form.addEventListener('reset', clear);
+    });
+  }
+  bindPractices();
+  document.addEventListener('astro:page-load', bindPractices);
+</script>
+<style>
+  .practice { margin-block: 1.5rem; padding: clamp(1rem, 3vw, 1.8rem); scroll-margin-top: 1rem; }
+  header > span { color: var(--core); font-size: .75rem; }
+  .practice-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); gap: 1rem; }
+  form { min-width: 0; padding: 1rem; border-top: 2px solid var(--core); background: var(--paper-raised); }
+  h3 { margin-block: 0 .5rem; }
+  label { display: grid; gap: .3rem; margin-block: .75rem; font-weight: 600; }
+  select, input { box-sizing: border-box; width: 100%; min-height: 44px; padding-inline: .45rem; font: inherit; color: var(--ink); background: var(--paper-raised); }
+  fieldset { display: flex; flex-wrap: wrap; gap: .5rem; border: 0; padding: 0; }
+  button { min-height: 44px; padding-inline: .75rem; font: inherit; color: var(--ink); background: var(--paper-raised); border: 1px solid var(--ink); cursor: pointer; }
+  button[type=submit] { background: var(--core); color: white; }
+  :is(button,input,select):focus-visible { outline: 2px solid var(--core); outline-offset: 2px; }
+  .practice-result { padding: .6rem; border-inline-start: 2px solid var(--core); overflow-wrap: anywhere; }
+</style>

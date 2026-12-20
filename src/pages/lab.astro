@@ -1,5 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
+import LabPractices from '../components/LabPractices.astro';
 import WhatsAppTests from '../components/WhatsAppTests.astro';
 import { appointmentSlots, agents3dDraft, agents3dStages, labSafetyNotice, leadSample, workflowNodes } from '../data/lab/scenarios.js';
 ---
@@ -29,6 +30,7 @@ import { appointmentSlots, agents3dDraft, agents3dStages, labSafetyNotice, leadS
     </nav>
 
     <WhatsAppTests />
+    <LabPractices />
     <div class="lab-grid">
       <article class="lab-demo panel" id="aicoremed" data-demo="schedule" data-reveal>
         <header class="demo-head">
