@@ -1,5 +1,6 @@
 ---
 import WhatsAppBatch from './WhatsAppBatch.astro';
+import LabResources from './LabResources.astro';
 ---
 <section class="whatsapp-tests panel" id="whatsapp-tests" aria-labelledby="whatsapp-tests-heading">
   <span class="mono eyebrow">// CREA TU PRUEBA · DATOS SINTÉTICOS</span>
@@ -33,6 +34,7 @@ import WhatsAppBatch from './WhatsAppBatch.astro';
     <div data-whatsapp-result role="status" aria-atomic="true"></div>
   </form>
   <WhatsAppBatch />
+  <LabResources scenario="whatsapp" />
 </section>
 
 <script>

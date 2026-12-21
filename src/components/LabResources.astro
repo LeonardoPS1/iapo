@@ -1,0 +1,65 @@
+---
+import { getCollection } from 'astro:content';
+import { editorialSlug } from '../scripts/editorial-search.js';
+
+type Scenario = 'whatsapp' | 'schedule' | 'approval' | 'n8n';
+interface Props { scenario: Scenario }
+
+const { scenario } = Astro.props;
+const picks = {
+  whatsapp: [
+    ['article', 'detectar-datos-inventados-leads-whatsapp'],
+    ['prompt', 'prompt-extraccion-leads-con-evidencia'],
+    ['repo', 'promptfoo'],
+  ],
+  schedule: [
+    ['article', 'ia-salud-3-casos-de-uso'],
+    ['prompt', 'recordatorio-de-cita-con-reprogramacion'],
+    ['repo', 'n8n'],
+  ],
+  approval: [
+    ['prompt', 'revision-rapida-de-un-pr'],
+  ],
+  n8n: [
+    ['article', 'n8n-ollama-flujo-calificacion-leads'],
+    ['prompt', 'extraer-datos-a-json'],
+    ['repo', 'n8n'],
+  ],
+} as const;
+
+const [articles, library] = await Promise.all([
+  getCollection('blog', ({ data }) => !data.draft),
+  getCollection('library', ({ data }) => !data.draft),
+]);
+const labels = { article: 'Artículo', prompt: 'Prompt', repo: 'Repositorio' };
+const resources = picks[scenario].flatMap(([kind, id]) => {
+  const entry = kind === 'article'
+    ? articles.find(item => item.id === id)
+    : library.find(item => item.id === id && item.data.kind === kind);
+  if (!entry) return [];
+  const { title } = entry.data;
+  const href = kind === 'article' ? `/blog/${id}/`
+    : kind === 'prompt' ? `/prompts/#${editorialSlug(title)}`
+    : `/repos/#repo-${id}`;
+  return [{ label: labels[kind], href, title }];
+});
+---
+{resources.length > 0 && (
+  <aside class="lab-resources" data-lab-resources={scenario} aria-label="Recursos relacionados">
+    <p class="mono"><strong>Recursos relacionados</strong></p>
+    {scenario === 'approval' && <p>El prompt aplica un criterio similar de revisión, pero no documenta Agentes IA 3D.</p>}
+    <ul>
+      {resources.map(({ label, href, title }) => (
+        <li><span class="mono">{label}:</span> <a href={href}>{title}</a></li>
+      ))}
+    </ul>
+  </aside>
+)}
+
+<style>
+  .lab-resources { min-width: 0; padding-block: .75rem; border-top: 1px solid var(--ink); }
+  p { margin: 0 0 .4rem; }
+  ul { margin: 0; padding-inline-start: 1.2rem; }
+  li { margin-block: .3rem; overflow-wrap: anywhere; }
+  a { text-decoration: underline; text-underline-offset: .15em; }
+</style>

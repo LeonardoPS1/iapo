@@ -1,4 +1,5 @@
 ---
+import LabResources from './LabResources.astro';
 const exercises = [
   { id: 'schedule', title: 'Agendamiento de muestra', description: 'Decide si se puede proponer un horario ficticio o si la solicitud necesita revisión.', fields: [
     { name: 'request', label: 'Solicitud', options: { new: 'Nueva cita', change: 'Cambio de hora' } },
@@ -42,6 +43,7 @@ const exercises = [
           <button type="reset">Reiniciar</button>
         </fieldset>
         <p class="practice-result" data-practice-result role="status">Sin ejecutar.</p>
+        <LabResources scenario={id} />
       </form>
     ))}
   </div>
