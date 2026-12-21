@@ -61,7 +61,7 @@ Para evitar exponer datos personales durante la experimentación, empezá con fi
 
 ## Qué sí prueba y qué no
 
-Si quieres practicar con tu propio mensaje ficticio, [abre la plantilla de WhatsApp en el Laboratorio](/lab#whatsapp-tests). Puedes editar las reglas y comparar la clasificación esperada con el resultado real. La plantilla prueba reglas locales, no ejecuta un modelo ni sustituye la evaluación de extracción de este artículo.
+[Probar este caso](/lab/?caso=whatsapp-horario-ambiguo#whatsapp-tests) abre el ejemplo 3 ya cargado en la plantilla de WhatsApp. Puedes editar el mensaje, las reglas y el resultado esperado antes de ejecutar la prueba. La plantilla prueba reglas locales, no ejecuta un modelo ni sustituye la evaluación de extracción de este artículo.
 
 El conjunto descubre regresiones concretas: campos inventados, claves nuevas, citas ausentes y fechas que se normalizan sin respaldo. No certifica el rendimiento general, no prueba todas las formas de inyección y no reemplaza la aprobación de la persona que atiende al lead. Para crecerlo, agregá casos sintéticos de errores tipográficos, mensajes con varios turnos y datos contradictorios; definí antes cuál sería la salida esperada y quién resolvería cada ambigüedad.
 

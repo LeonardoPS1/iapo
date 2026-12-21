@@ -9,6 +9,7 @@ import LabResources from './LabResources.astro';
   <p class="note">Es una simulación por palabras y frases, no un modelo de IA. No ingreses chats reales ni datos personales: nada se guarda ni se envía.</p>
   <noscript><p>Activa JavaScript para ejecutar la prueba local.</p></noscript>
   <form data-whatsapp-form hidden>
+    <p class="note" data-whatsapp-preset-note hidden>Ejemplo del artículo: pregunta ambigua de tiempo. Puedes editarlo antes de ejecutar la prueba.</p>
     <label for="whatsapp-message">Mensaje ficticio</label>
     <textarea id="whatsapp-message" name="message" required maxlength="1200" rows="3" placeholder="Ej.: ¿Cuánto cuesta y tienen hora el jueves?">Hola, ¿cuánto cuesta?</textarea>
     <fieldset>
@@ -38,7 +39,7 @@ import LabResources from './LabResources.astro';
 </section>
 
 <script>
-  import { classifyWhatsApp } from '../scripts/whatsapp-tests.js';
+  import { classifyWhatsApp, readWhatsAppPreset } from '../scripts/whatsapp-tests.js';
 
   const labels = { price: 'Consulta de precio', schedule: 'Solicitud de horario', review: 'Revisión humana' };
 
@@ -48,6 +49,15 @@ import LabResources from './LabResources.astro';
     const output = form.querySelector<HTMLElement>('[data-whatsapp-result]')!;
     const message = form.querySelector<HTMLTextAreaElement>('#whatsapp-message')!;
     const expected = form.querySelector<HTMLSelectElement>('#whatsapp-expected')!;
+    const preset = readWhatsAppPreset(window.location.search);
+    const presetNote = form.querySelector<HTMLElement>('[data-whatsapp-preset-note]')!;
+    if (preset) {
+      message.defaultValue = preset.message;
+      message.value = preset.message;
+      for (const option of expected.options) option.defaultSelected = option.value === preset.expected;
+      expected.value = preset.expected;
+      presetNote.hidden = false;
+    }
     form.addEventListener('submit', (event) => {
       event.preventDefault();
       const values = new FormData(form);
@@ -62,11 +72,15 @@ import LabResources from './LabResources.astro';
       output.textContent = `${matches ? 'Coincide' : 'No coincide'}. Esperado: ${wanted}. Resultado real: ${labels[actual.outcome as keyof typeof labels]}. ${evidence}${reason}`;
     });
     form.addEventListener('input', () => { output.textContent = ''; });
-    form.addEventListener('reset', () => { output.textContent = ''; });
+    form.addEventListener('reset', () => {
+      output.textContent = '';
+      presetNote.hidden = !preset;
+    });
     form.querySelector('[data-whatsapp-new]')?.addEventListener('click', () => {
       message.value = '';
       expected.value = 'review';
       output.textContent = '';
+      presetNote.hidden = true;
       message.focus();
     });
     form.dataset.bound = 'true';

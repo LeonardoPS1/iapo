@@ -35,8 +35,10 @@ export function searchEditorial(index, query) {
 
 const cleanPath = value => value.replace(/\/+$/, '') || '/';
 
+import { whatsappArticleCaseHref } from './whatsapp-tests.js';
+
 const practices = new Map([
-  ['detectar-datos-inventados-leads-whatsapp', '/lab/#whatsapp-tests'],
+  ['detectar-datos-inventados-leads-whatsapp', whatsappArticleCaseHref],
 ]);
 
 export function recommendEditorialPractice(articles, pathname) {
@@ -44,7 +46,7 @@ export function recommendEditorialPractice(articles, pathname) {
   const article = articles.find(({ id }) => path === `/blog/${id}`);
   const href = practices.get(article?.id);
   if (!href) return null;
-  const references = Array.from(article.body?.matchAll(/\]\((\/lab\/?#[a-z0-9-]+)\)/g) ?? [], match => match[1].replace('/lab#', '/lab/#'));
+  const references = Array.from(article.body?.matchAll(/\]\((\/lab\/\?caso=[a-z0-9-]+#[a-z0-9-]+)\)/g) ?? [], match => match[1]);
   return references.includes(href) ? href : null;
 }
 
