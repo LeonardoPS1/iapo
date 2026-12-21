@@ -24,7 +24,7 @@ const exercises = [
   <noscript>Activa JavaScript para ejecutar las pruebas.</noscript>
   <div class="practice-grid">
     {exercises.map(({ id, title, description, fields, outcomes }) => (
-      <form data-lab-practice={id} data-outcomes={JSON.stringify(outcomes)}>
+      <form id={`practice-${id}`} data-lab-practice={id} data-outcomes={JSON.stringify(outcomes)}>
         <h3>{title}</h3>
         <p>{description}</p>
         {fields.map(field => (
@@ -72,6 +72,7 @@ const exercises = [
   document.addEventListener('astro:page-load', bindPractices);
 </script>
 <style>
+  form[id] { scroll-margin-top: 1rem; }
   .practice { margin-block: 1.5rem; padding: clamp(1rem, 3vw, 1.8rem); scroll-margin-top: 1rem; }
   header > span { color: var(--core); font-size: .75rem; }
   .practice-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); gap: 1rem; }

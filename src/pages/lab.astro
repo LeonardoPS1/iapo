@@ -11,7 +11,7 @@ import { appointmentSlots, agents3dDraft, agents3dStages, labSafetyNotice, leadS
       <div>
         <span class="eyebrow mono">// MESA DE PRUEBAS · DATOS SINTÉTICOS</span>
         <h1>Laboratorio de IA aplicada</h1>
-        <p>Pequeños flujos interactivos para entender cómo se coordinan herramientas y personas. Cada ejemplo se reinicia y vive solo en esta página.</p>
+        <p>Crea una prueba con tus propias entradas ficticias o explora un flujo de muestra. Todo se simula en esta página: no se ejecutan modelos de IA ni flujos reales.</p>
       </div>
       <button class="lab-button lab-reset-all mono" type="button" data-action="reset-all">Restablecer todas las demos</button>
     </header>
@@ -21,16 +21,33 @@ import { appointmentSlots, agents3dDraft, agents3dStages, labSafetyNotice, leadS
       <p>{labSafetyNotice} Si JavaScript está deshabilitado, las explicaciones y los estados iniciales siguen visibles.</p>
     </aside>
 
-    <nav class="lab-index mono" aria-label="Demos del laboratorio">
-      <a href="#aicoremed">01 · Agenda</a>
-      <a href="#aicorelink">02 · Leads</a>
-      <a href="#agents3d">03 · Agentes IA 3D</a>
-      <a href="#openfang">04 · OpenFang</a>
-      <a href="#n8n">05 · n8n</a>
-    </nav>
+    <div class="lab-paths" data-lab-paths>
+      <nav class="lab-path lab-path-primary panel" aria-labelledby="lab-create-title" data-lab-editable-index>
+        <h2 id="lab-create-title">Crear mi prueba</h2>
+        <p>Edita las entradas y compara el resultado real con lo que esperabas.</p>
+        <ul class="lab-path-links">
+          <li><a href="#whatsapp-tests">WhatsApp · reglas A/B</a></li>
+          <li><a href="#practice-schedule">Agendamiento</a></li>
+          <li><a href="#practice-approval">Aprobación de tareas</a></li>
+          <li><a href="#practice-n8n">Rutas de n8n</a></li>
+        </ul>
+      </nav>
+      <nav class="lab-path panel" aria-labelledby="lab-demo-title" data-lab-demo-index>
+        <h2 id="lab-demo-title"><a href="#lab-demos">Explorar demos</a></h2>
+        <p>Sigue ejemplos guiados con datos de muestra.</p>
+        <ul class="lab-path-links">
+          <li><a href="#aicoremed">Agenda</a></li>
+          <li><a href="#aicorelink">Leads</a></li>
+          <li><a href="#agents3d">Agentes IA 3D</a></li>
+          <li><a href="#openfang">OpenFang</a></li>
+          <li><a href="#n8n">n8n</a></li>
+        </ul>
+      </nav>
+    </div>
 
     <WhatsAppTests />
     <LabPractices />
+    <h2 id="lab-demos">Demos guiadas</h2>
     <div class="lab-grid">
       <article class="lab-demo panel" id="aicoremed" data-demo="schedule" data-reveal>
         <header class="demo-head">
@@ -246,9 +263,14 @@ import { appointmentSlots, agents3dDraft, agents3dStages, labSafetyNotice, leadS
   .lab-safety { display:flex; align-items:center; gap:12px; margin:20px 0; padding:12px 16px; border-left:4px solid var(--comic-red); background:var(--paper-raised); }
   .lab-safety p { margin:0; color:var(--ink-dim); font-size:.92rem; }
   .safety-mark { flex:none; padding:4px 7px; border:1px dashed var(--comic-red); color:var(--comic-red); font-size:10px; font-weight:700; }
-  .lab-index { display:flex; flex-wrap:wrap; gap:8px 18px; padding:12px 0; margin-bottom:10px; border-block:1px solid var(--rule); font-size:10px; }
-  .lab-index a { color:var(--ink-dim); }
-  .lab-index a:hover { color:var(--core); }
+  .lab-paths { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%, 17rem),1fr)); gap:12px; margin:16px 0; }
+  .lab-path { padding:14px; border-top:3px solid var(--rule-strong); }
+  .lab-path-primary { border-top-color:var(--core); }
+  .lab-path h2 { margin:0 0 4px; font-size:1.25rem; }
+  .lab-path p { margin:0 0 8px; color:var(--ink-dim); }
+  .lab-path-links { display:flex; flex-wrap:wrap; gap:4px 8px; padding:0; margin:0; list-style:none; }
+  .lab-path-links a { display:inline-flex; align-items:center; min-height:44px; padding:0 8px; border:1px solid var(--rule); color:var(--core); }
+  .lab-path a:focus-visible { outline:2px solid var(--core); outline-offset:2px; }
   .lab-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:18px; }
   .lab-demo { min-width:0; padding:22px; border-top:3px solid var(--core); background:var(--paper-raised); }
   .lab-demo-wide { grid-column:1/-1; }
