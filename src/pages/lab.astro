@@ -5,8 +5,8 @@ import WhatsAppTests from '../components/WhatsAppTests.astro';
 import { appointmentSlots, agents3dDraft, agents3dStages, labSafetyNotice, leadSample, workflowNodes } from '../data/lab/scenarios.js';
 ---
 
-<Base title="Laboratorio sintético" description="Demos interactivas y aisladas de flujos de IA aplicada. Todos los datos son ficticios y locales.">
-  <main class="lab-page" data-lab>
+<Base title="Laboratorio de IA aplicada: prueba flujos sin riesgo" description="Prueba en el navegador reglas de WhatsApp, agendamiento, aprobación de tareas y rutas de n8n con datos ficticios. No se guarda ni se envía nada.">
+  <div class="lab-page" data-lab>
     <header class="lab-heading" data-reveal>
       <div>
         <span class="eyebrow mono">// MESA DE PRUEBAS · DATOS SINTÉTICOS</span>
@@ -133,7 +133,7 @@ import { appointmentSlots, agents3dDraft, agents3dStages, labSafetyNotice, leadS
       </article>
     </div>
     <p class="lab-global-status mono" data-global-status role="status" aria-live="polite"></p>
-  </main>
+  </div>
 </Base>
 
 <script>

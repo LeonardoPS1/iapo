@@ -2,7 +2,7 @@
 title: "Cómo automatizamos WhatsApp para clínicas: Meta Cloud API vs. Evolution API"
 description: "La diferencia real entre ambas opciones cuando el WhatsApp de tu negocio no puede darse el lujo de un baneo."
 pubDate: 2026-08-14
-pilar: "automatizacion"
+pilar: "salud"
 tags: ["whatsapp", "n8n", "clinicas", "automatizacion"]
 ---
 
@@ -40,4 +40,4 @@ Si estás evaluando esto para tu propio proyecto, la pregunta que realmente impo
 
 ---
 
-*¿Estás evaluando automatizar WhatsApp para tu clínica o negocio? En [Aicore Agency](/sobre) construimos justamente esto — revisa [los casos de estudio](/casos) o [súbete a la newsletter](/#suscribir) para los próximos artículos técnicos.*
+*¿Estás evaluando automatizar WhatsApp para tu clínica o negocio? En [Aicore Agency](/sobre) construimos justamente esto — revisa [los casos de estudio](/casos) o [súbete a la newsletter](#suscribir) para los próximos artículos técnicos.*

@@ -11,7 +11,7 @@ sources:
     url: "https://openai.com/index/meet-skydive/"
 ---
 
-**EXTRA.** OpenAI presentó **Skydive** el 14 de diciembre: una forma de pedirle a ChatGPT que opere la computadora con instrucciones escritas o habladas. En vez de limitarse a responder en una ventana de chat, puede mirar el escritorio, hacer clic, escribir y navegar por las aplicaciones mientras vos seguís lo que hace y podés corregir el rumbo. La novedad no es que una IA mueva un cursor; es el intento de convertir ese uso de la interfaz en una colaboración en tiempo real.
+**EXTRA.** OpenAI presentó **Skydive** el 14 de diciembre: una forma de pedirle a ChatGPT que opere la computadora con instrucciones escritas o habladas. En vez de limitarse a responder en una ventana de chat, puede mirar el escritorio, hacer clic, escribir y navegar por las aplicaciones mientras tú sigues lo que hace y puedes corregir el rumbo. La novedad no es que una IA mueva un cursor; es el intento de convertir ese uso de la interfaz en una colaboración en tiempo real.
 
 ## Qué cambia frente al uso de computadora actual
 
@@ -39,7 +39,7 @@ La herramienta también consume los límites de uso existentes de ChatGPT y Code
 
 ## Qué conviene probar primero
 
-Si ya tenés acceso, elegí una tarea breve cuyo resultado puedas revisar en pantalla: pedir una explicación contextual de una herramienta, ordenar un borrador o completar una secuencia de pasos no destructivos. Mirá cada acción, intervení si cambia el objetivo y evitá dejarle decisiones sensibles sin supervisión. La prueba útil no es “¿puede mover el mouse?”, sino cuánto trabajo te ahorra sin quitarte visibilidad ni control.
+Si ya tienes acceso, elige una tarea breve cuyo resultado puedas revisar en pantalla: pedir una explicación contextual de una herramienta, ordenar un borrador o completar una secuencia de pasos no destructivos. Mira cada acción, intervén si cambia el objetivo y evita dejarle decisiones sensibles sin supervisión. La prueba útil no es “¿puede mover el mouse?”, sino cuánto trabajo te ahorra sin quitarte visibilidad ni control.
 
 **La apuesta de Skydive es hacer que usar software se parezca más a dirigir a un colaborador que a esperar respuestas por turnos.** La medida real de esa promesa va a depender de qué aplicaciones soporte bien, cuánto cueste usarlo y si sus pausas y controles alcanzan para las tareas que la gente le confíe.
 

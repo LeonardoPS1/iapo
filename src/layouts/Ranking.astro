@@ -1,5 +1,6 @@
 ---
 import Base from './Base.astro';
+import SubscribeBox from '../components/SubscribeBox.astro';
 import SectionScore from '../components/rank/SectionScore.astro';
 import { getCollection } from 'astro:content';
 
@@ -37,9 +38,11 @@ interface Props {
   edition: number;
   lists: List[];
   method: Method;
+  id: string;
 }
 
-const { title, description, pubDate, snapshotDate, edition, lists, method } = Astro.props;
+const { title, description, pubDate, snapshotDate, edition, lists, method, id } = Astro.props;
+const ogImage = `/og/rankings/${id}.png`;
 
 const rankingEntries = await getCollection('rankings', ({ data }) => !data.draft);
 const history = rankingEntries.map((entry) => ({
@@ -73,13 +76,8 @@ const articleSchema = {
   '@id': `${landingUrl}#article`,
   headline: title,
   description,
-  image: 'https://iapo.cl/og.png',
-  author: {
-    '@type': 'Person',
-    name: 'Aicore Agency',
-    url: 'https://aicorebots.com',
-    sameAs: ['https://aicorebots.com', 'https://med.aicorebots.com'],
-  },
+  image: new URL(ogImage, Astro.site).href,
+  author: { '@type': 'Organization', name: 'Aicore Agency', url: 'https://aicorebots.com' },
   publisher: { '@type': 'Organization', '@id': 'https://iapo.cl/#organization' },
   datePublished: pubDate.toISOString(),
   dateModified: snapshotDate.toISOString(),
@@ -100,12 +98,13 @@ const articleSchema = {
   publishedTime={pubDate.toISOString()}
   modifiedTime={snapshotDate.toISOString()}
   author="Aicore Agency"
+  image={ogImage}
   structuredData={[articleSchema]}
 >
   <article class="rank">
     <header class="rank-head" data-print-in data-reveal>
       <div class="rank-meta">
-        <span class="rank-edition mono"><span class="ed-dot" aria-hidden="true"></span>EDICIÓN Nº{edition}</span>
+        <span class="rank-edition mono"><span class="ed-dot" aria-hidden="true"></span>RANKING Nº{edition}</span>
         <span class="eyebrow rank-date">{dateFmt}</span>
       </div>
       <h1 data-reveal data-headline-print>{title}</h1>
@@ -125,7 +124,7 @@ const articleSchema = {
     <div class="score-summary panel" data-reveal>
       <div class="score-summary-cell">
         <span class="score-summary-n mono">{totals}</span>
-        <span class="score-summary-label mono">puestos entre los tres mercados</span>
+        <span class="score-summary-label mono">{lists.length === 1 ? 'puestos en esta edición' : `puestos en ${lists.length} listas`}</span>
       </div>
       <div class="score-summary-cell score-summary-snap">
         <span class="score-summary-date mono">SNAPSHOT</span>
@@ -161,10 +160,12 @@ const articleSchema = {
           {method.sources.map((s) => <li><a href={s.url}>{s.label}</a></li>)}
         </ul>
         <p class="method-cta">
-          <em>Si te sirvió, <a href={`/#suscribir?ref=${Astro.url.pathname}`}>suscribite al diario</a> para no perderte el próximo ranking.</em>
+          <em>Si te sirvió, <a href="#suscribir">suscríbete al diario</a> para no perderte el próximo ranking.</em>
         </p>
       </div>
     </details>
+
+    <SubscribeBox title="Recibe el próximo ranking" text="Un correo a la semana con las tendencias y su contexto." />
   </article>
 </Base>
 

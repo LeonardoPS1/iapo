@@ -37,6 +37,8 @@ const {
   pilar,
 } = Astro.props;
 
+const sectionNames: Record<string, string> = { lab: 'Laboratorio', privacidad: 'Privacidad', terminos: 'Términos', 'aviso-legal': 'Aviso legal' };
+
 function generateBreadcrumbs(pathname) {
   const segments = pathname.split('/').filter(Boolean);
   const items = [
@@ -46,7 +48,10 @@ function generateBreadcrumbs(pathname) {
   let currentPath = '';
   segments.forEach((segment, index) => {
     currentPath += `/${segment}`;
-    const name = segment.charAt(0).toUpperCase() + segment.slice(1).replace(/-/g, ' ');
+    // En las páginas de detalle el título conserva las tildes que el slug pierde.
+    const name = index > 0 && index === segments.length - 1
+      ? title
+      : sectionNames[segment] ?? segment.charAt(0).toUpperCase() + segment.slice(1).replace(/-/g, ' ');
     items.push({
       '@type': 'ListItem',
       position: index + 2,
@@ -133,7 +138,7 @@ const paperTransition = {
     {variant !== 'sheet' && (() => {
       const breadcrumbs = generateBreadcrumbs(Astro.url.pathname).itemListElement;
       return (
-        <nav class="breadcrumbs" aria-label="Navegación" data-breadcrumbs>
+        <nav class="breadcrumbs wrap" aria-label="Navegación" data-breadcrumbs>
           <ol>
             {breadcrumbs.map((item, index) => (
               <li>

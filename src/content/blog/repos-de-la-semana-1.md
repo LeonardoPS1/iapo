@@ -29,4 +29,4 @@ Es la diferencia entre "el bot respondió mal ayer" y poder ver exactamente qué
 
 ---
 
-*¿Usas alguna de estas o tienes otra que deberíamos probar? Cuéntanos — y si quieres más curaduría como esta, [súbete a la newsletter](/#suscribir).*
+*¿Usas alguna de estas o tienes otra que deberíamos probar? Cuéntanos — y si quieres más curaduría como esta, [súbete a la newsletter](#suscribir).*

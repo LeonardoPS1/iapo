@@ -9,5 +9,5 @@ order: 7
 
 Vale la pena conocerla aunque no la integres directo: cuando algo se rompe en un
 gateway de WhatsApp, el problema casi siempre termina acá. Si vas a construir
-sobre ella, asumí que el protocolo cambia sin aviso y dejá espacio en el
+sobre ella, asume que el protocolo cambia sin aviso y deja espacio en el
 presupuesto para mantenerlo.

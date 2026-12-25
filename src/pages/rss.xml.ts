@@ -34,7 +34,7 @@ export const GET: APIRoute = async ({ site }) => {
   <channel>
     <title>iapo.cl</title>
     <link>${base.href}</link>
-    <description>IA aplicada a lo que hacés todos los días. Menos hype, más iapo.</description>
+    <description>IA aplicada a lo que haces todos los días. Menos hype, más iapo.</description>
     <language>es-cl</language>
     <lastBuildDate>${lastBuildDate}</lastBuildDate>
     <atom:link href="${new URL('/rss.xml', base).href}" rel="self" type="application/rss+xml" />

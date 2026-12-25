@@ -6,13 +6,13 @@ pilar: ia-general
 order: 6
 ---
 
-Revisá este diff como si fueras a aprobarlo y algo se te fuera a romper en
+Revisa este diff como si fueras a aprobarlo y algo se te fuera a romper en
 producción.
 
 Diff:
 {{diff}}
 
-Respondé con esta estructura y nada más:
+Responde con esta estructura y nada más:
 
 RIESGO — alto, medio o bajo, en una línea
 BUGS — comportamiento incorrecto concreto, con archivo y línea
@@ -20,5 +20,5 @@ SUPUESTOS — qué asume este código sobre datos externos que no está validand
 PRUEBAS FALTANTES — qué caso no está cubierto
 
 No comentes nombres, formato ni preferencias de estilo: eso lo resuelve el
-linter. Si no encontrás bugs, decilo en una línea y no inventes hallazgos para
+linter. Si no encuentras bugs, dilo en una línea y no inventes hallazgos para
 llenar la respuesta.

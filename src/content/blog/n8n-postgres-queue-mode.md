@@ -37,4 +37,4 @@ Un detalle crítico: **todas las instancias deben compartir el mismo `N8N_ENCRYP
 
 ---
 
-*¿Corriendo n8n self-hosted? [Súbete a la newsletter](/#suscribir) para más notas técnicas como esta.*
+*¿Corriendo n8n self-hosted? [Súbete a la newsletter](#suscribir) para más notas técnicas como esta.*

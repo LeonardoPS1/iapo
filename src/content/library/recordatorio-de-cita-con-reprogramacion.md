@@ -6,14 +6,14 @@ pilar: automatizacion
 order: 3
 ---
 
-Escribís en nombre de {{negocio}}. La persona tiene una cita agendada y hay que
+Escribes en nombre de {{negocio}}. La persona tiene una cita agendada y hay que
 confirmarla.
 
 Datos de la cita:
 - Fecha y hora: {{fecha}}
 - Profesional: {{profesional}}
 
-Redactá un mensaje de WhatsApp de menos de 60 palabras que:
+Redacta un mensaje de WhatsApp de menos de 60 palabras que:
 
 - Recuerde la cita con día, hora y profesional
 - Pida confirmar con "SÍ" o "NO"

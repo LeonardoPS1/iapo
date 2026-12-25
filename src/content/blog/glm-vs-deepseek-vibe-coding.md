@@ -23,4 +23,4 @@ OpenRouter hace este enrutamiento trivial de mantener: mismo flujo de trabajo, s
 
 ---
 
-*¿Armando tu propio flujo de desarrollo con IA? [Súbete a la newsletter](/#suscribir) para más comparativas como esta.*
+*¿Armando tu propio flujo de desarrollo con IA? [Súbete a la newsletter](#suscribir) para más comparativas como esta.*

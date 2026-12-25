@@ -35,4 +35,4 @@ Esa cola de revisión es, en la práctica, lo que hace que el flujo sea confiabl
 
 ---
 
-*¿Estás armando algo parecido? En [Aicore Agency](/sobre) construimos justo este tipo de flujos — revisa [los casos de estudio](/casos) o [súbete a la newsletter](/#suscribir) para más detalles técnicos como este.*
+*¿Estás armando algo parecido? En [Aicore Agency](/sobre) construimos justo este tipo de flujos — revisa [los casos de estudio](/casos) o [súbete a la newsletter](#suscribir) para más detalles técnicos como este.*

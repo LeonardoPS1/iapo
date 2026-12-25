@@ -1,0 +1,19 @@
+---
+import SubscribeForm from './SubscribeForm.astro';
+
+interface Props { title: string; text: string; }
+const { title, text } = Astro.props;
+---
+<section id="suscribir" class="subscribe-box panel" aria-labelledby="subscribe-title">
+  <span class="eyebrow">// Boletín semanal</span>
+  <h2 id="subscribe-title">{title}</h2>
+  <p>{text}</p>
+  <SubscribeForm />
+</section>
+
+<style>
+  .subscribe-box { margin: 48px 0; padding: 28px; max-width: 680px; scroll-margin-top: 24px; }
+  .subscribe-box h2 { font-size: 1.4rem; margin: 10px 0; }
+  .subscribe-box p { margin: 0; color: var(--ink-dim); }
+  @media (max-width: 560px) { .subscribe-box { padding: 22px 18px; } }
+</style>
