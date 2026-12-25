@@ -29,14 +29,14 @@ const collectionPage = {
   },
 };
 ---
-<Base title="Rankings" description="Ranking semanal de repos de GitHub, agent skills y MCP servers." structuredData={[collectionPage]}>
+<Base title="Ranking semanal de repos, skills y servidores MCP" description="Qué está en tendencia en GitHub, agent skills y servidores MCP, edición por edición, con la fuente y la fecha de cada cifra." structuredData={[collectionPage]}>
   <section class="page-head" data-reveal>
     <span class="eyebrow">// Tendencias</span>
     <h1>Rankings semanales</h1>
     <p class="page-lede">Lo más acompañado en GitHub, lo más instalado en skills.sh y lo más usado en mcp.so — cada semana.</p>
   </section>
 
-  <main class="rank-grid">
+  <div class="rank-grid">
     {rankings.map((rank) => (
       <a href={`/rankings/${rank.id}`} class="rank-card panel" data-reveal>
         <header class="rank-card-top">
@@ -52,7 +52,7 @@ const collectionPage = {
       </a>
     ))}
     {rankings.length === 0 && <p class="empty">Todavía no hay rankings. Vuelve pronto.</p>}
-  </main>
+  </div>
 </Base>
 
 <style>

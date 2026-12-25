@@ -4,6 +4,7 @@ import Wordmark from '../components/Wordmark.astro';
 import Sidebar from '../components/Sidebar.astro';
 import ExtraFlash from '../components/ExtraFlash.astro';
 import EditorMascot from '../components/EditorMascot.astro';
+import SubscribeForm from '../components/SubscribeForm.astro';
 import EditorialScene from '../components/EditorialScene.astro';
 import { formatEditorialMasthead } from '../scripts/editorial-scene-motion.js';
 import { getCollection } from 'astro:content';
@@ -52,7 +53,11 @@ const nav = [
   { href: '/extra', label: 'Extra' },
 ];
 ---
-<Base title="Inicio" variant="sheet">
+<Base
+  title="IA aplicada para negocios y clínicas en Chile"
+  description="Guías, prompts y herramientas de inteligencia artificial para automatizar WhatsApp, agendas y tareas administrativas en negocios y clínicas de Chile."
+  variant="sheet"
+>
 
   <div class="loader" data-loader aria-hidden="true">
     <div class="loader-print">
@@ -100,7 +105,7 @@ const nav = [
         <span class="hl-line" style="width:64%">Menos hype, más <span class="hl-ia">ia</span><span class="hl-po">po</span>.</span>
         <span class="hl-line" style="width:56%">IA aplicada a lo que haces todos los días.</span>
       </h1>
-      <p class="hero-deck">Tips, prompts y skills que probamos en negocios reales — con código, capturas y pasos. Desde Chile.</p>
+      <p class="hero-deck">Tips, prompts y skills para automatizar tareas en negocios y clínicas, con código, ejemplos y pasos. Desde Chile.</p>
       <div class="hero-actions">
         <a class="btn" href="#suscribir">Suscribirme gratis</a>
         <a class="btn btn-ghost" href="/blog">Leer el blog →</a>
@@ -144,7 +149,7 @@ const nav = [
           <span class="ed-num mono">01</span>
           <div class="ed-body">
             <h3 class="ed-lead">Automatización real</h3>
-            <p>Herramientas que corremos en negocios reales — no demos. Cada workflow se explica paso a paso, con código, capturas y casos.</p>
+            <p>Flujos que se pueden repetir, explicados paso a paso, con código, ejemplos y sus límites.</p>
           </div>
         </div>
         <div class="ed-item">
@@ -157,8 +162,8 @@ const nav = [
         <div class="ed-item">
           <span class="ed-num mono">03</span>
           <div class="ed-body">
-            <h3 class="ed-lead">Probado antes de recomendar</h3>
-            <p>Cada skill, prompt y repo que publicamos pasó por pruebas reales antes de llegar a esta hoja.</p>
+            <h3 class="ed-lead">Uso propio y tendencias, por separado</h3>
+            <p>Los artículos cuentan lo que usamos o probamos. Los rankings muestran qué está en tendencia: aparecer ahí no es una recomendación.</p>
           </div>
         </div>
       </div>
@@ -211,8 +216,8 @@ const nav = [
       <div class="subscribe-inner">
         <span class="eyebrow">// Frecuencia semanal</span>
         <h2>No te pierdas la próxima señal</h2>
-        <p class="lede">3 tips útiles, 1 repo curado, 1 caso real. Cada semana en tu correo.</p>
-        <iframe class="subscribe-embed" data-subscribe-embed src="https://db52c710.sibforms.com/v2/serve/MUIFAKic_WyWOrVE9GUip8G9Zf9qyNoxJhhvNUkXecG5PT0knZjrfYkCXXjhZfrS0BFhekQQOd1S7ZwbvzVBX2H_46ZjDWVex0ww638t5ImFAeSuY7x5lUEK5lzfxqyHpy8COFmWpQFlW5ZY_vBmhrcc8bX0uvuWUZFEbJSLmZUzccR6Ds00U209QSAz0ACrXcdpXGpMg1tPi2MPlQ==" width="540" height="305" frameborder="0" scrolling="auto" allowfullscreen title="Formulario de suscripción al newsletter"></iframe>
+        <p class="lede">3 tips útiles, 1 repo curado, 1 ejemplo aplicado. Cada semana en tu correo.</p>
+        <SubscribeForm />
       </div>
     </section>
 
@@ -620,15 +625,6 @@ const nav = [
   .sheet.is-revealed .subscribe { opacity: 1; transform: translateY(0); }
   .subscribe-inner { padding: 36px 32px; }
   .subscribe h2 { font-size: 1.5rem; margin: 10px 0 10px; }
-  .subscribe-embed {
-    display: block;
-    width: 100%;
-    max-width: 540px;
-    height: 305px;
-    margin: 22px 0 0;
-    border: none;
-  }
-
   /* ===== Sellos de goma — base visual (scale/rotate los da [data-stamp] global) ===== */
   .editorial, .section-head, .subscribe { position: relative; }
   .stamp {
@@ -854,38 +850,7 @@ const nav = [
     }
   }
 
-  // Atribución del boletín: el iframe de Brevo se carga con ?ref= para saber
-  // desde qué página se suscribió la persona. Sin JS el ?ref= se pierde, pero el
-  // formulario igual funciona (el src original ya está en el HTML).
-  function initSubscribeRef() {
-    const frame = document.querySelector('[data-subscribe-embed]');
-    if (!frame || frame.dataset.refApplied) return;
-    frame.dataset.refApplied = '1';
-
-    let ref = new URLSearchParams(window.location.search).get('ref');
-
-    // El CTA de la home es un ancla, no un link con query: si la persona navega
-    // dentro del sitio y llega desde otra página, el referrer nos dice de dónde.
-    if (!ref && document.referrer) {
-      try {
-        const from = new URL(document.referrer);
-        if (from.hostname === location.hostname || from.hostname.endsWith('.iapo.cl')) {
-          ref = from.pathname;
-        }
-      } catch { /* referrer no parseable */ }
-    }
-    if (!ref) ref = 'directo';
-
-    const base = (frame.getAttribute('src') || '').split('?')[0];
-    if (base) frame.setAttribute('src', `${base}?ref=${encodeURIComponent(ref)}`);
-  }
-
   // astro:page-load dispara en la primera carga Y tras cada navegación SPA
-  function initHome() {
-    initIndex();
-    initSubscribeRef();
-  }
-
-  initHome();
-  document.addEventListener('astro:page-load', initHome);
+  initIndex();
+  document.addEventListener('astro:page-load', initIndex);
 </script>

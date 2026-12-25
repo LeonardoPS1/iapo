@@ -1,0 +1,48 @@
+name: Alerta del agente semanal
+
+# El runner del VPS publica src/data/agent-status.json en cada corrida. Si falló,
+# este workflow abre (o actualiza) un issue; GitHub avisa por correo a quien sigue
+# el repo. Cuando una corrida vuelve a salir bien, cierra el issue.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'src/data/agent-status.json'
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: agent-alert
+  cancel-in-progress: false
+
+jobs:
+  alert:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - name: Abrir, actualizar o cerrar la alerta
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TITLE: El agente semanal de rankings falló
+        run: |
+          set -euo pipefail
+          STATUS=src/data/agent-status.json
+          OK="$(jq -r '.ok' "$STATUS")"
+          ISSUE="$(gh issue list --state open --limit 100 --json number,title \
+            --jq "[.[] | select(.title == \"$TITLE\")][0].number // empty")"
+
+          if [ "$OK" = "true" ]; then
+            [ -z "$ISSUE" ] || gh issue close "$ISSUE" --comment "La última corrida terminó bien."
+            exit 0
+          fi
+
+          jq -r '"**Corrida:** \(.updatedAt)\n**Etapa:** \(.stage)\n**Modelo:** \(.model)\n\n```\n\(.message)\n```\n\nEstado público: https://iapo.cl/estado"' \
+            "$STATUS" > /tmp/alerta.md
+          if [ -n "$ISSUE" ]; then
+            gh issue comment "$ISSUE" --body-file /tmp/alerta.md
+          else
+            gh issue create --title "$TITLE" --body-file /tmp/alerta.md
+          fi

@@ -1,5 +1,6 @@
 ---
 import Base from './Base.astro';
+import SubscribeBox from '../components/SubscribeBox.astro';
 import Sidebar from '../components/Sidebar.astro';
 import type { CollectionEntry } from 'astro:content';
 
@@ -11,19 +12,24 @@ interface Props {
   tags?: string[];
   allPosts?: CollectionEntry<'blog'>[];
   currentId?: string;
+  author?: string;
 }
 
-const { title, description, pubDate, pilar, tags = [], allPosts = [], currentId } = Astro.props;
-const pilarLabel = {
+const { title, description, pubDate, pilar, tags = [], allPosts = [], currentId, author } = Astro.props;
+const pilarLabels = {
   salud: 'IA en salud',
   automatizacion: 'Automatización',
   'ia-general': 'IA general',
-}[pilar];
+};
+const pilarLabel = pilarLabels[pilar];
 
 const dateFmt = new Intl.DateTimeFormat('es-CL', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }).format(pubDate);
 const dateShort = (d: Date) => new Intl.DateTimeFormat('es-CL', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }).format(d);
 
 const postUrl = new URL(Astro.url.pathname, Astro.site).href;
+
+const ogImage = `/og/blog/${currentId}.png`;
+const byline = author ? `${author}, Aicore Agency` : 'Aicore Agency';
 
 const blogPosting = {
   '@context': 'https://schema.org',
@@ -31,13 +37,10 @@ const blogPosting = {
   '@id': `${postUrl}#article`,
   headline: title,
   description,
-  image: 'https://iapo.cl/og.png',
-  author: { 
-    '@type': 'Person', 
-    name: 'Aicore Agency', 
-    url: 'https://aicorebots.com',
-    sameAs: ['https://aicorebots.com', 'https://med.aicorebots.com'],
-  },
+  image: new URL(ogImage, Astro.site).href,
+  author: author
+    ? { '@type': 'Person', name: author, worksFor: { '@type': 'Organization', name: 'Aicore Agency', url: 'https://aicorebots.com' } }
+    : { '@type': 'Organization', name: 'Aicore Agency', url: 'https://aicorebots.com' },
   publisher: { '@type': 'Organization', '@id': 'https://iapo.cl/#organization' },
   datePublished: pubDate.toISOString(),
   dateModified: pubDate.toISOString(),
@@ -64,17 +67,17 @@ const nextPost = currentIndex < allPosts.length - 1 ? allPosts[currentIndex + 1]
 
 const relatedResources = {
   automatizacion: [
-    { type: 'prompt', title: 'Calificación de leads por WhatsApp', url: '/prompts#calificacion-leads-whatsapp' },
+    { type: 'prompt', title: 'Calificación de leads por WhatsApp', url: '/prompts#calificacion-de-leads-por-whatsapp' },
     { type: 'repo', title: 'n8n-io/n8n', url: 'https://github.com/n8n-io/n8n' },
     { type: 'repo', title: 'evolution-api/evolution-api', url: 'https://github.com/EvolutionAPI/evolution-api' },
   ],
   salud: [
-    { type: 'prompt', title: 'Resumen de ficha clínica', url: '/prompts#resumen-ficha-clinica' },
-    { type: 'prompt', title: 'Recordatorio de cita con reprogramación', url: '/prompts#recordatorio-cita' },
-    { type: 'prompt', title: 'Explicación de resultados de examen', url: '/prompts#explicacion-resultados-examen' },
+    { type: 'prompt', title: 'Resumen de ficha clínica', url: '/prompts#resumen-de-ficha-clinica-para-el-profesional' },
+    { type: 'prompt', title: 'Recordatorio de cita con reprogramación', url: '/prompts#recordatorio-de-cita-con-reprogramacion' },
+    { type: 'prompt', title: 'Explicación de resultados de examen', url: '/prompts#explicacion-de-resultados-de-examen-en-lenguaje-simple' },
   ],
   'ia-general': [
-    { type: 'prompt', title: 'Resumen de hilo largo en decisiones y pendientes', url: '/prompts#resumen-hilo-largo' },
+    { type: 'prompt', title: 'Resumen de hilo largo en decisiones y pendientes', url: '/prompts#resumen-de-hilo-largo-en-decisiones-y-pendientes' },
     { type: 'repo', title: 'open-webui/open-webui', url: 'https://github.com/open-webui/open-webui' },
     { type: 'repo', title: 'Dokploy/dokploy', url: 'https://github.com/Dokploy/dokploy' },
   ],
@@ -86,17 +89,19 @@ const relatedResources = {
   type="article"
   publishedTime={pubDate.toISOString()}
   modifiedTime={pubDate.toISOString()}
-  author="Aicore Agency"
+  author={byline}
+  image={ogImage}
   structuredData={[blogPosting]}
   tags={tags}
   pilar={pilar}
 >
   <div class="mag-grid">
-      <main class="mag-main">
+      <div class="mag-main">
       <article class="post">
         <div class="post-meta">
           <span class="tag" data-pilar={pilar}>{pilarLabel}</span>
           <span class="eyebrow">{dateFmt}</span>
+          <span class="eyebrow">Por {byline}</span>
         </div>
         <div class="post-head" data-print-in data-reveal>
           <h1 data-reveal data-headline-print transition:name={`post-title-${currentId}`}>{title}</h1>
@@ -109,13 +114,15 @@ const relatedResources = {
         </div>
       </article>
 
+      <SubscribeBox title="Recibe la próxima guía" text="Un correo a la semana con ideas de IA aplicada para negocios y clínicas en Chile." />
+
       {related.length > 0 && (
         <section class="related" data-reveal>
           <h2 class="related-title">Artículos relacionados</h2>
           <div class="related-grid">
             {related.map((post) => (
               <a href={`/blog/${post.id}`} class="related-card panel">
-                <span class="tag" data-pilar={post.data.pilar}>{pilarLabel[post.data.pilar]}</span>
+                <span class="tag" data-pilar={post.data.pilar}>{pilarLabels[post.data.pilar]}</span>
                 <span class="related-post-title">{post.data.title}</span>
                 <span class="eyebrow related-date">{dateShort(post.data.pubDate)}</span>
               </a>
@@ -143,7 +150,7 @@ const relatedResources = {
 
       {relatedResources[pilar] && (
         <section class="resources" data-reveal>
-          <h2 class="resources-title">Recursos mencionados</h2>
+          <h2 class="resources-title">Recursos relacionados</h2>
           <ul class="resources-list">
             {relatedResources[pilar].map((resource) => (
               <li>
@@ -156,7 +163,7 @@ const relatedResources = {
           </ul>
         </section>
       )}
-    </main>
+    </div>
     {allPosts.length > 0 && <Sidebar posts={allPosts} currentId={currentId} />}
   </div>
 </Base>
@@ -164,7 +171,7 @@ const relatedResources = {
 <style>
   .mag-grid { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 48px; align-items: start; margin-bottom: 60px; }
   .post { padding: 44px 0 0; }
-  .post-meta { display: flex; gap: 12px; align-items: center; margin-bottom: 18px; }
+  .post-meta { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin-bottom: 18px; }
   .post-head { position: relative; margin-bottom: 14px; }
   .post-head h1 { font-size: clamp(1.9rem, 4.5vw, 2.5rem); margin: 0 0 14px; max-width: 22ch; }
   .deck { color: var(--ink-dim); font-size: 1.1rem; margin: 0; max-width: 56ch; }
@@ -190,6 +197,7 @@ const relatedResources = {
   .content :global(h2) { margin-top: 2.4em; font-size: 1.4rem; font-weight: 500; }
   .content :global(h3) { margin-top: 1.9em; font-size: 1.15rem; font-weight: 500; }
   .content :global(p) { margin: 1.1em 0; }
+  .content :global(img) { display: block; max-width: 100%; height: auto; margin: 1.6em 0; border: 1px solid var(--rule); }
   .content :global(ul), .content :global(ol) { padding-left: 1.4em; }
   .content :global(li) { margin: 0.45em 0; }
   .content :global(blockquote) {
@@ -201,6 +209,7 @@ const relatedResources = {
   }
 
   .related { margin: 8px 0 0; }
+  .related-card .tag { align-self: flex-start; justify-self: start; }
   .related-title { font-size: 1.2rem; margin: 0 0 18px; }
   .related-grid { display: grid; gap: 16px; }
   .related-card { display: flex; flex-direction: column; gap: 10px; padding: 20px 22px; color: var(--ink); text-decoration: none; }

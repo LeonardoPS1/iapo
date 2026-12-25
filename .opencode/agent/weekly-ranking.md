@@ -50,6 +50,8 @@ Usamos SIEMPRE el dato real de hoy, no valores viejos:
 **Reglas de veracidad duras:**
 - NO inventar métricas, conteos, estrellas ni URLs. Si una fuente no da el dato, se omite esa lista con una nota, jamás se rellena con números inventados.
 - Etiquetar SIEMPRE la ventana real de cada métrica (repos = estrellas ganadas en la semana; skills = instalaciones últimas 24 h — NO es delta semanal; mcp.so = su propia unidad «this week»).
+- **Filtro editorial:** el sitio se dirige a clínicas y negocios. Omitir los ítems con contenido para adultos (el build falla si aparecen), sin mover el `rank` de los demás, y explicarlo en `method.warnings` sin nombrar ni enlazar el proyecto.
+- Escribir en español de Chile, tratando de «tú»: nada de voseo («usa», no «usá»).
 - Si varios ítems de skills provienen del mismo repo origen, decirlo explícitamente.
 
 ## 3. Redactar el frontmatter tipado (YAML)
@@ -116,14 +118,14 @@ method:
 Reglas de redacción:
 - `#N` de edición = `floor(diff / 7d) + 1` desde 2026-09-25 = #1. Continuar la secuencia instaurando `edition` del archivo anterior.
 - `metricNumber` SIEMPRE número puro real de la fuente (barras de tracción y contadores animados dependen de él). `metricDisplay` es el texto formateado (debe contener el número localizado con el mismo valor).
-- 5 ítems por `list`, ordenados por la métrica de la fuente. `rank` = 1..5.
+- 5 ítems por `list` (menos si el filtro editorial omite alguno), ordenados por la métrica de la fuente. `rank` = 1..5.
 - Mantener reglas de veracidad duras de la sección 2: NO inventar números ni URLs; si una lista no tiene 5 datos reales, omitir con nota.
 - Intro de contexto (`description`) con tono iapo.cl; CTA `/#suscribir` va en el frontmatter via `method.sources`/`method.warnings` no hace falta — el layout ya lo dibuja al final.
 
 ## 4. Validar
 1. `npm run build` → debe terminar con exit 0.
 2. Verificar que existan `dist/rankings/index.html` y `dist/rankings/ranking-YYYY-MM-DD/index.html`.
-3. Contar 5+5+5 ítems, sin duplicados; verificar que el frontmatter pase el schema Zod de la colección `rankings`.
+3. Contar 5+5+5 ítems (menos los omitidos y explicados), sin duplicados; verificar que el frontmatter pase el schema Zod de la colección `rankings`.
 4. `git diff --check` limpio.
 
 ## 5. Commit y salida

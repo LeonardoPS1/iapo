@@ -10,6 +10,8 @@ const blog = defineCollection({
     description: z.string(),
     pubDate: z.coerce.date(),
     pilar,
+    /** Nombre de quien firma; sin él, la nota la firma Aicore Agency. */
+    author: z.string().optional(),
     tags: z.array(z.string()).default([]),
     draft: z.boolean().default(false),
   }),
@@ -31,6 +33,10 @@ const extra = defineCollection({
   }),
 });
 
+// El sitio se dirige a clínicas y negocios: el build corta si el agente semanal
+// incluye uno de estos repos, aunque esté en tendencia.
+const ADULT_CONTENT = /hentai|porn|nsfw|xxx|contenido para adultos/i;
+
 const rankingItem = z.object({
   rank: z.number(),
   name: z.string(),
@@ -41,6 +47,8 @@ const rankingItem = z.object({
   origin: z.string().optional(),
   description: z.string(),
   why: z.string(),
+}).refine((item) => !ADULT_CONTENT.test(`${item.name} ${item.url} ${item.description}`), {
+  message: 'contenido para adultos: omite el ítem y explícalo en method.warnings',
 });
 
 const rankings = defineCollection({

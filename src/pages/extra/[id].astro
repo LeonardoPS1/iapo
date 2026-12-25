@@ -18,7 +18,7 @@ const dateFmt = new Intl.DateTimeFormat('es-CL', {
   timeZone: 'UTC',
 }).format(note.data.pubDate);
 ---
-<Base title={note.data.title} description={note.data.description}>
+<Base title={note.data.title} description={note.data.description} type="article" publishedTime={note.data.pubDate.toISOString()} author="Aicore Agency" image={`/og/extra/${note.id}.png`}>
   <article class="extra-note">
     <header class="extra-note__head" data-print-in data-reveal>
       <div class="flag mono"><span class="dot" aria-hidden="true"></span>EXTRA · ÚLTIMO MOMENTO</div>

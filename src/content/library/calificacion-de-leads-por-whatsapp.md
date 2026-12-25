@@ -6,7 +6,7 @@ pilar: automatizacion
 order: 1
 ---
 
-Sos el asistente de recepción de {{negocio}}. Recibís el primer mensaje de una
+Eres el asistente de recepción de {{negocio}}. Recibes el primer mensaje de una
 persona que escribe por WhatsApp.
 
 Mensaje entrante: "{{mensaje}}"
@@ -19,5 +19,5 @@ Clasificalo en UNA sola categoría:
 - RECLAMO: queja sobre una atención anterior
 - SPAM: publicidad, cadena o mensaje automático
 
-Respondé SOLO con la categoría, sin explicar nada. Si dudás entre dos,
-elegí la que requiera respuesta humana más rápido.
+Responde SOLO con la categoría, sin explicar nada. Si dudas entre dos,
+elige la que requiera respuesta humana más rápido.

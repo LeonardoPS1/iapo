@@ -1,0 +1,40 @@
+---
+// Formulario del boletín (iframe de Brevo). Lo usan la home, los artículos y los
+// rankings: cada página lleva a lo sumo uno, dentro de un elemento #suscribir.
+const SRC = 'https://db52c710.sibforms.com/v2/serve/MUIFAKic_WyWOrVE9GUip8G9Zf9qyNoxJhhvNUkXecG5PT0knZjrfYkCXXjhZfrS0BFhekQQOd1S7ZwbvzVBX2H_46ZjDWVex0ww638t5ImFAeSuY7x5lUEK5lzfxqyHpy8COFmWpQFlW5ZY_vBmhrcc8bX0uvuWUZFEbJSLmZUzccR6Ds00U209QSAz0ACrXcdpXGpMg1tPi2MPlQ==';
+---
+<iframe class="subscribe-embed" data-subscribe-embed src={SRC} width="540" height="305" frameborder="0" scrolling="auto" loading="lazy" title="Formulario de suscripción al boletín"></iframe>
+
+<style>
+  .subscribe-embed {
+    display: block;
+    width: 100%;
+    max-width: 540px;
+    height: 305px;
+    margin: 22px 0 0;
+    border: none;
+  }
+</style>
+
+<script>
+  import { resolveSubscribeRef } from '../lib/subscribe-ref.js';
+
+  // Atribución: Brevo recibe ?ref= con la página de origen. Sin JS el ref se
+  // pierde, pero el formulario igual funciona (el src ya está en el HTML).
+  function initSubscribeRef() {
+    const frame = document.querySelector<HTMLIFrameElement>('[data-subscribe-embed]');
+    if (!frame || frame.dataset.refApplied) return;
+    frame.dataset.refApplied = '1';
+    const ref = resolveSubscribeRef({
+      search: location.search,
+      pathname: location.pathname,
+      referrer: document.referrer,
+      hostname: location.hostname,
+    });
+    const base = (frame.getAttribute('src') || '').split('?')[0];
+    if (base) frame.setAttribute('src', `${base}?ref=${encodeURIComponent(ref)}`);
+  }
+
+  initSubscribeRef();
+  document.addEventListener('astro:page-load', initSubscribeRef);
+</script>

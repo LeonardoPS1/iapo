@@ -44,6 +44,7 @@ description: "Bajada de 1-2 líneas, aparece en el listado y en meta description
 pubDate: 2026-08-21
 pilar: "salud" | "automatizacion" | "ia-general"
 tags: ["whatsapp", "n8n"]
+author: "Nombre Apellido"   # opcional; sin él firma Aicore Agency
 draft: false   # true lo oculta de listados y del build de producción
 ---
 ```
@@ -153,13 +154,15 @@ El boletín se maneja con **Brevo** (no hay servicio propio). La home tiene el
 formulario embebido en `#suscribir` (`src/pages/index.astro`): un iframe a
 `db52c710.sibforms.com`.
 
-El script `initSubscribeRef()` le agrega `?ref=` a ese iframe para saber desde qué
-página se suscribió la persona: usa el `?ref=` de la URL y, si no hay, el
-`document.referrer` interno (y si no, `directo`). Es solo atribución — sin JS el
-formulario funciona igual.
+El iframe vive en `src/components/SubscribeForm.astro` y se usa en la home, al final de
+cada artículo y al final de cada ranking (`SubscribeBox.astro`), siempre dentro de un
+elemento `#suscribir`. El componente le agrega `?ref=` para saber desde qué página se
+suscribió la persona (`src/lib/subscribe-ref.js`): usa el `?ref=` de la URL; si no hay, la
+página actual; en la home, el `document.referrer` interno, y si no, `directo`. Es solo
+atribución: sin JS el formulario funciona igual.
 
-El ancla `/#suscribir` es el destino de todos los CTA del sitio: el botón de la home,
-el pie del layout de ranking y el cierre de los artículos del blog.
+Para enlazar a la home con origen explícito, el query va **antes** del ancla:
+`/?ref=origen#suscribir`.
 
 ## Deploy
 
@@ -193,6 +196,7 @@ Todo sale del build, sin servicio externo:
 | `scripts/update-sitemap-lastmod.mjs` | corrige el `lastmod` de los posts y del índice |
 | `scripts/generate-llms-full.mjs` | arma `dist/llms-full.txt` (blog + prompts) |
 | `public/robots.txt` | permite explícitamente los crawlers de IA y apunta al sitemap |
+| `src/pages/og/[...slug].png.ts` | imagen para compartir de cada artículo, Extra y ranking, con su titular |
 | `src/pages/rss.xml.ts` | feed RSS 2.0 con el blog y las notas Extra (`/rss.xml`) |
 | `public/llms.txt` | índice curado del sitio para asistentes |
 | `src/components/BaseHead.astro` | canonical, Open Graph/Twitter, JSON-LD, preloads |
@@ -253,10 +257,10 @@ docs/                  planes, specs y notas de headers HTTP
 2. **Verificar que los headers de seguridad lleguen a producción.** Viven en `nginx.conf` +
    `nginx-security-headers.conf` y CI valida la config, pero hasta el deploy que los
    introduce Cloudflare no devolvía ninguno (ver `docs/nginx-headers.md`).
-3. **El agente semanal falló el 2026-10-11** (`src/data/agent-status.json` con `ok: false`:
-   "el build no generó dist/rankings/index.html"), así que `/estado` está en rojo. Se
-   diagnostica con el workflow **Diagnóstico agente VPS**
-   (`gh workflow run diagnose-vps-agent.yml`), que publica un issue con la label `ops`.
+3. **El agente semanal falla si Ollama no tiene su modelo** (`model 'qwen3:8b' not found`,
+   2026-12-20). Se repara con el workflow **ops-agent**, acción `ollama-pull`. Cada corrida
+   fallida abre un issue (`.github/workflows/agent-alert.yml`), que se cierra solo cuando
+   una corrida sale bien.
 4. **La categoría de los comentarios es `Announcements`.** Para tener una categoría propia
    (`Extra`) hay que crearla en la UI de Discussions y cambiar dos líneas de
    `GiscusComments.astro`: la API de GitHub no permite crearla.

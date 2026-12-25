@@ -9,4 +9,4 @@ order: 1
 
 Lo corremos self-hosted con Postgres y runners separados. Aguanta workflows
 largos, reintentos y colas, que es exactamente donde las herramientas no-code
-se caen. Si tenés que elegir una sola pieza para empezar a automatizar, es esta.
+se caen. Si tienes que elegir una sola pieza para empezar a automatizar, es esta.

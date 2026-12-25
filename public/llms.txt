@@ -6,7 +6,7 @@
 - [Inicio](https://iapo.cl/) — Portada estilo diario impreso con última transmisión, editorial y newsletter
 - [Blog](https://iapo.cl/blog) — Artículos técnicos sobre automatización, salud y IA general
 - [Prompts](https://iapo.cl/prompts) — Prompts probados en producción para clínicas y automatización
-- [Repos](https://iapo.cl/repos) — Herramientas open source evaluadas con uso real
+- [Repos](https://iapo.cl/repos) — Herramientas open source en uso o en evaluación
 - [Casos](https://iapo.cl/casos) — Casos de estudio reales de implementación
 - [Sobre](https://iapo.cl/sobre) — Aicore Agency, contacto, metodología
 
@@ -16,11 +16,11 @@
 - [Repos de la semana #1](https://iapo.cl/blog/repos-de-la-semana-1) — Curaduría de herramientas open source
 
 ## Recursos técnicos
-- [Prompts de calificación de leads](https://iapo.cl/prompts#calificacion-leads-whatsapp) — WhatsApp receptionist para clínicas
-- [Resumen ficha clínica](https://iapo.cl/prompts#resumen-ficha-clinica) — Para profesionales de salud
-- [Recordatorio cita con reprogramación](https://iapo.cl/prompts#recordatorio-cita) — Automatización WhatsApp
-- [Explicación resultados examen](https://iapo.cl/prompts#explicacion-resultados-examen) — Lenguaje simple para pacientes
-- [Resumen hilo largo decisiones/pendientes](https://iapo.cl/prompts#resumen-hilo-largo) — IA general
+- [Prompts de calificación de leads](https://iapo.cl/prompts#calificacion-de-leads-por-whatsapp) — WhatsApp receptionist para clínicas
+- [Resumen ficha clínica](https://iapo.cl/prompts#resumen-de-ficha-clinica-para-el-profesional) — Para profesionales de salud
+- [Recordatorio cita con reprogramación](https://iapo.cl/prompts#recordatorio-de-cita-con-reprogramacion) — Automatización WhatsApp
+- [Explicación resultados examen](https://iapo.cl/prompts#explicacion-de-resultados-de-examen-en-lenguaje-simple) — Lenguaje simple para pacientes
+- [Resumen hilo largo decisiones/pendientes](https://iapo.cl/prompts#resumen-de-hilo-largo-en-decisiones-y-pendientes) — IA general
 
 ## Contacto
 - Email: iapo@aicorebots.com

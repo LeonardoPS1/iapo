@@ -31,14 +31,14 @@ const collectionPage = {
   },
 };
 ---
-<Base title="Blog" description="Tips y artículos de IA aplicada, automatización y salud digital." structuredData={[collectionPage]}>
+<Base title="Guías de IA aplicada y automatización" description="Guías paso a paso sobre automatización con n8n, WhatsApp y modelos de IA para negocios y clínicas en Chile, con ejemplos y límites claros." structuredData={[collectionPage]}>
   <section class="page-head" data-reveal>
     <span class="eyebrow">// Archivo</span>
     <h1>Todas las publicaciones</h1>
   </section>
 
   <div class="mag-grid">
-    <main class="mag-main">
+    <div class="mag-main">
       <div class="post-grid">
         {posts.map((post) => (
           <a href={`/blog/${post.id}`} class="post-card panel" data-reveal>
@@ -50,7 +50,7 @@ const collectionPage = {
         ))}
         {posts.length === 0 && <p class="empty">Todavía no hay publicaciones. Vuelve pronto.</p>}
       </div>
-    </main>
+    </div>
     <Sidebar posts={posts} />
   </div>
 </Base>
